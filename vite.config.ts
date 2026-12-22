@@ -16,8 +16,8 @@ export default defineConfig({
         short_name: "LifeOS",
         description:
           "A universal, privacy-conscious, local-first personal operating system.",
-        theme_color: "#0B0A09",
-        background_color: "#0B0A09",
+        theme_color: "#151515",
+        background_color: "#151515",
         display: "standalone",
         start_url: "/",
         icons: [

@@ -3,7 +3,7 @@
 > **One workspace. Every part of life.**  
 > A local-first personal workspace for the daily loop and the bigger picture.
 
-LifeOS (currently **v0.8.0 Private Beta** — see [`ROADMAP.md`](./ROADMAP.md)) brings projects, tasks, habits, finance, a personal vault, and cross-module analytics together in one responsive app. Data stays on the device and works offline after the app has loaded.
+LifeOS (currently **v0.9.0 Release Candidate** — see [`ROADMAP.md`](./ROADMAP.md)) brings projects, tasks, habits, finance, a personal vault, and cross-module analytics together in one responsive app. Data stays on the device and works offline after the app has loaded.
 
 ## Modules and routes
 
@@ -42,14 +42,22 @@ npm run dev        # Start the local Vite development server
 npm run typecheck  # Run strict TypeScript checks
 npm run lint       # Lint src and tests with oxlint
 npm run test       # Run unit and fake-IndexedDB integration tests
-npm run test:e2e   # Run browser smoke tests (requires Google Chrome)
-npm run build      # Type-check and build the production PWA bundle
-npm run preview    # Preview the production build locally
+npm run test:e2e      # Run dev E2E smoke and beta-journey tests (requires Chrome)
+npm run test:e2e:prod # Verify built PWA manifest, service worker, and offline reload
+npm run build         # Type-check and build the production PWA bundle
+npm run preview       # Preview the production build locally
+npm run verify        # Run typecheck, lint, unit/integration tests, and build
 ```
+
+## Static hosting
+
+LifeOS is a static single-page PWA (`dist/`). Pre-configured SPA routing, security headers, and service-worker cache headers are included for Vercel (`vercel.json`), Netlify (`netlify.toml`), and Cloudflare Pages (`public/_redirects`).
 
 ## Documentation
 
 - [`docs/PRIVACY_AND_BACKUP.md`](./docs/PRIVACY_AND_BACKUP.md) — Local-first storage, privacy, and backup/restore guide
+- [`docs/RELEASE_CHECKLIST.md`](./docs/RELEASE_CHECKLIST.md) — v0.9 release candidate and v1.0 launch checklist
+- [`docs/MIGRATION_AND_COMPATIBILITY.md`](./docs/MIGRATION_AND_COMPATIBILITY.md) — Schema freeze, Dexie v1→v2 migrations, and backup compatibility
 - [`ROADMAP.md`](./ROADMAP.md) — Roadmap from v0.6 through public v1.0
 - [`MASTER_SPEC.md`](./MASTER_SPEC.md) — Product and engineering specification
 - [`DECISIONS.md`](./DECISIONS.md) — Architectural and product decisions

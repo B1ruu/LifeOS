@@ -1,5 +1,18 @@
 # Changes
 
+## [0.9.0] - 2026-12-22
+### Added
+- Added large-workspace backup/restore/merge stress test (`tests/integration/large-workspace.test.ts`, 1,000+ linked records across all tables).
+- Added production PWA E2E test (`tests/e2e/pwa-production.spec.ts`, `playwright.prod.config.ts`, `npm run test:e2e:prod`) verifying `/manifest.webmanifest`, Workbox service worker activation, offline deep-route reloads, and offline IndexedDB persistence against `dist/`.
+- Added static hosting and security header configs for Vercel (`vercel.json`), Netlify (`netlify.toml`), and Cloudflare Pages (`public/_redirects`).
+- Added GitHub Actions CI workflow (`.github/workflows/ci.yml`) running `typecheck`, `lint`, `test`, and `build` on `main`.
+- Added `docs/RELEASE_CHECKLIST.md` and `docs/MIGRATION_AND_COMPATIBILITY.md` for feature-freeze sign-off and schema/backup stability.
+- Added `npm run verify` one-command release gate in `package.json`.
+
+### Changed
+- Aligned `theme_color` and `background_color` in `index.html` and `vite.config.ts` to `#151515` and added `<link rel="apple-touch-icon" href="/icons/icon.svg" />`.
+- Updated `ROADMAP.md` and `README.md` for `v0.9.0` Release Candidate.
+
 ## [0.8.0] - 2026-12-22
 ### Added
 - Added user-facing Privacy & Backup Guide (`docs/PRIVACY_AND_BACKUP.md`) linked from `README.md`.
