@@ -10,7 +10,8 @@ import {
   Search,
   Trash2,
 } from "lucide-react";
-import { useMemo, useState, type FormEvent } from "react";
+import { useMemo, useState, useEffect, type FormEvent } from "react";
+import { useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { db } from "@/db/database";
 import {
@@ -44,12 +45,21 @@ function parseTags(raw: string): string[] {
 }
 
 export function VaultPage() {
+  const [searchParams, setSearchParams] = useSearchParams();
   const [activeTab, setActiveTab] = useState<VaultTab>("notes");
   const [search, setSearch] = useState("");
-  const [projectFilter, setProjectFilter] = useState("");
+  const [projectFilter, setProjectFilter] = useState(() => searchParams.get("project") ?? "");
   const [showArchived, setShowArchived] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+
+  useEffect(() => {
+    if (projectFilter) {
+      setSearchParams({ project: projectFilter });
+    } else {
+      setSearchParams({});
+    }
+  }, [projectFilter, setSearchParams]);
 
   // Note form state
   const [editingNoteId, setEditingNoteId] = useState<string | null>(null);
@@ -455,6 +465,7 @@ export function VaultPage() {
                           variant="ghost"
                           size="icon"
                           className="h-8 w-8 rounded-none text-text-muted hover:text-text-primary"
+                          aria-label={note.archivedAt ? "Restore note" : "Archive note"}
                           onClick={() =>
                             void (note.archivedAt
                               ? restoreVaultNote(note.id)
@@ -472,7 +483,12 @@ export function VaultPage() {
                           variant="ghost"
                           size="icon"
                           className="h-8 w-8 rounded-none text-text-muted hover:text-danger"
-                          onClick={() => void deleteVaultNote(note.id)}
+                          aria-label="Delete note"
+                          onClick={() => {
+                            if (window.confirm("Permanently delete this note?")) {
+                              void deleteVaultNote(note.id);
+                            }
+                          }}
                         >
                           <Trash2 className="h-3.5 w-3.5" />
                         </Button>
@@ -618,6 +634,7 @@ export function VaultPage() {
                         variant="ghost"
                         size="icon"
                         className="h-8 w-8 rounded-none text-text-muted hover:text-text-primary"
+                        aria-label={bm.archivedAt ? "Restore bookmark" : "Archive bookmark"}
                         onClick={() =>
                           void (bm.archivedAt
                             ? restoreVaultBookmark(bm.id)
@@ -635,7 +652,12 @@ export function VaultPage() {
                         variant="ghost"
                         size="icon"
                         className="h-8 w-8 rounded-none text-text-muted hover:text-danger"
-                        onClick={() => void deleteVaultBookmark(bm.id)}
+                        aria-label="Delete bookmark"
+                        onClick={() => {
+                          if (window.confirm("Permanently delete this bookmark?")) {
+                            void deleteVaultBookmark(bm.id);
+                          }
+                        }}
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </Button>

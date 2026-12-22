@@ -33,4 +33,24 @@ describe("explicit-range analytics", () => {
     expect(() => deriveAnalytics({ startDate: "2026-12-23", endDate: "2026-12-22", timezone: "UTC", weekStartsOn: 1, tasks: [], habits: [], habitEntries: [], transactions: [] })).toThrow();
     expect(() => deriveAnalytics({ startDate: "2026-02-30", endDate: "2026-03-01", timezone: "UTC", weekStartsOn: 1, tasks: [], habits: [], habitEntries: [], transactions: [] })).toThrow();
   });
+  it("scopes by project and uses the configured timezone at task day boundaries", () => {
+    const selectedProject = createId(); const otherProject = createId();
+    const tasks: Task[] = [
+      { id: createId(), title: "Kolkata midnight", status: "done", priority: "medium", position: 0, tags: [], completedAt: "2026-12-21T18:30:00.000Z", createdAt: now, updatedAt: now, projectId: selectedProject },
+      { id: createId(), title: "Other project", status: "done", priority: "medium", position: 1, tags: [], completedAt: "2026-12-21T19:00:00.000Z", createdAt: now, updatedAt: now, projectId: otherProject },
+    ];
+    const transactions: Transaction[] = [
+      { id: createId(), type: "income", amountMinor: 300, date: "2026-12-22", createdAt: now, updatedAt: now, projectId: selectedProject },
+      { id: createId(), type: "expense", amountMinor: 200, date: "2026-12-22", createdAt: now, updatedAt: now, projectId: otherProject },
+    ];
+    const summary = deriveAnalytics({ startDate: "2026-12-22", endDate: "2026-12-22", timezone: "Asia/Kolkata", weekStartsOn: 1, tasks, habits: [], habitEntries: [], transactions, projectId: selectedProject });
+    expect(summary).toMatchObject({ completedTasks: 1, incomeMinor: 300, expenseMinor: 0, netCashFlowMinor: 300, projectId: selectedProject });
+  });
+  it("returns zero metrics for a valid date range with no matching records", () => {
+    const task: Task = { id: createId(), title: "Yesterday", status: "done", priority: "low", position: 0, tags: [], completedAt: "2026-12-20T12:00:00.000Z", createdAt: now, updatedAt: now };
+    const transaction: Transaction = { id: createId(), type: "expense", amountMinor: 250, date: "2026-12-20", createdAt: now, updatedAt: now };
+    const empty = deriveAnalytics({ startDate: "2026-12-21", endDate: "2026-12-22", timezone: "UTC", weekStartsOn: 1, tasks: [task], habits: [], habitEntries: [], transactions: [transaction] });
+    expect(empty).toMatchObject({ completedTasks: 0, openTasks: 0, completedHabitCheckIns: 0, scheduledHabitTarget: 0, incomeMinor: 0, expenseMinor: 0, netCashFlowMinor: 0 });
+    expect(() => deriveAnalytics({ startDate: "2026-12-23", endDate: "2026-12-22", timezone: "UTC", weekStartsOn: 1, tasks: [], habits: [], habitEntries: [], transactions: [] })).toThrow("Analytics start date must be on or before end date.");
+  });
 });

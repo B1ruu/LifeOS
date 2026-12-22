@@ -120,21 +120,21 @@ export function ProjectDetailPage() {
 
       {/* Cross-Module Summary */}
       <section className="grid grid-cols-2 border-b border-border md:grid-cols-4">
-        <Link to="/finance" className="flex flex-col gap-1 border-r border-b border-border p-6 hover:bg-surface-raised/40 transition-colors md:border-b-0">
+        <Link to={`/finance?project=${projectId}`} className="flex flex-col gap-1 border-r border-b border-border p-6 hover:bg-surface-raised/40 transition-colors md:border-b-0">
           <span className="font-grotesk text-[10px] text-text-muted">Project Net Cash Flow</span>
           <span className={cn("font-mono-num text-xl", linkedNet >= 0 ? "text-primary" : "text-danger")}>
             {formatMinor(linkedNet, currency)}
           </span>
         </Link>
-        <Link to="/finance" className="flex flex-col gap-1 border-b border-border p-6 hover:bg-surface-raised/40 transition-colors md:border-r md:border-b-0">
+        <Link to={`/finance?project=${projectId}`} className="flex flex-col gap-1 border-b border-border p-6 hover:bg-surface-raised/40 transition-colors md:border-r md:border-b-0">
           <span className="font-grotesk text-[10px] text-text-muted">Transactions</span>
           <span className="font-mono-num text-xl text-text-secondary">{linkedTx.length}</span>
         </Link>
-        <Link to="/vault" className="flex flex-col gap-1 border-r border-border p-6 hover:bg-surface-raised/40 transition-colors">
+        <Link to={`/vault?project=${projectId}`} className="flex flex-col gap-1 border-r border-border p-6 hover:bg-surface-raised/40 transition-colors">
           <span className="font-grotesk text-[10px] text-text-muted">Linked Notes</span>
           <span className="font-mono-num text-xl text-text-secondary">{linkedNotes.length}</span>
         </Link>
-        <Link to="/vault" className="flex flex-col gap-1 p-6 hover:bg-surface-raised/40 transition-colors">
+        <Link to={`/vault?project=${projectId}`} className="flex flex-col gap-1 p-6 hover:bg-surface-raised/40 transition-colors">
           <span className="font-grotesk text-[10px] text-text-muted">Linked Bookmarks</span>
           <span className="font-mono-num text-xl text-text-secondary">{linkedBookmarks.length}</span>
         </Link>
@@ -144,7 +144,7 @@ export function ProjectDetailPage() {
       <main className="flex-1 bg-background">
          <div className="flex items-center justify-between h-14 px-6 md:px-10 border-b border-border bg-surface/20">
             <h2 className="font-grotesk text-[11px] text-text-muted uppercase tracking-widest">Scoped Execution Items</h2>
-            <Link to="/analytics" className="font-grotesk text-[10px] text-accent hover:text-primary transition-colors">
+            <Link to={`/analytics?project=${projectId}`} className="font-grotesk text-[10px] text-accent hover:text-primary transition-colors">
               View Analytics
             </Link>
          </div>

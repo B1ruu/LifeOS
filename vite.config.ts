@@ -40,6 +40,33 @@ export default defineConfig({
       "@": path.resolve(__dirname, "./src"),
     },
   },
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (id.includes("node_modules")) {
+            if (id.includes("lucide-react")) {
+              return "vendor-lucide";
+            }
+            if (id.includes("dexie")) {
+              return "vendor-dexie";
+            }
+            if (id.includes("zod")) {
+              return "vendor-zod";
+            }
+            if (
+              id.includes("react-router") ||
+              id.includes("react-dom") ||
+              id.includes("react")
+            ) {
+              return "vendor-react";
+            }
+            return "vendor";
+          }
+        },
+      },
+    },
+  },
   test: {
     globals: false,
     environment: "node",

@@ -9,7 +9,7 @@ import { listProjects } from "@/db/queries/projects";
 import { listTasks } from "@/db/queries/tasks";
 import { archiveHabit, createHabit, listHabits, restoreHabit, setHabitCheckIn, toggleHabitCheckIn } from "@/db/queries/habits";
 import { exportBackup, importBackup } from "@/db/backup";
-import { createBudget, createFinanceCategory, createRecurringTemplate, createSavingsGoal, createTransaction, importTransactionsFromCsv, materializeDueRecurringTransactions } from "@/db/queries/finance";
+import { createBudget, createFinanceCategory, createRecurringTemplate, createSavingsGoal, createTransaction, deleteFinanceCategory, importTransactionsFromCsv, materializeDueRecurringTransactions } from "@/db/queries/finance";
 import { createVaultBookmark, createVaultNote } from "@/db/queries/vault";
 import { parseCsvTransactions } from "@/domain/finance/csv-import";
 import Dexie from "dexie";
@@ -51,7 +51,15 @@ describe("LifeOSDatabase persistence", () => {
     const backup = await exportBackup(testDb); expect((await testDb.settings.get("local"))?.lastBackupAt).toBeDefined();
     await testDb.projects.clear(); await testDb.tasks.clear(); await testDb.habits.clear(); await testDb.habitEntries.clear(); await testDb.settings.clear();
     await testDb.transactions.clear(); await testDb.categories.clear(); await testDb.budgets.clear(); await testDb.savingsGoals.clear(); await testDb.recurringTemplates.clear(); await testDb.recurringInstances.clear(); await testDb.notes.clear(); await testDb.bookmarks.clear();
+    const unrelatedProjectId = createId();
+    await testDb.projects.add({ id: unrelatedProjectId, name: "Keep for merge", status: "active", priority: "low", createdAt: now, updatedAt: now });
+    await importBackup(backup, "merge", testDb);
+    expect(await testDb.projects.count()).toBe(2);
+    expect(await testDb.transactions.count()).toBe(1); expect(await testDb.categories.count()).toBe(1); expect(await testDb.budgets.count()).toBe(1);
+    expect(await testDb.savingsGoals.count()).toBe(1); expect(await testDb.recurringTemplates.count()).toBe(1); expect(await testDb.recurringInstances.count()).toBe(1);
+    expect(await testDb.notes.count()).toBe(1); expect(await testDb.bookmarks.count()).toBe(1);
     await importBackup(backup, "replace", testDb);
+    expect(await testDb.projects.get(unrelatedProjectId)).toBeUndefined();
     expect((await testDb.projects.get(projectId))?.name).toBe("Backup project"); expect((await testDb.tasks.get(taskId))?.projectId).toBe(projectId);
     expect((await testDb.habits.get(habitId))?.name).toBe("Backup habit"); expect((await testDb.habitEntries.where("habitId").equals(habitId).first())?.date).toBe("2026-12-22");
     expect((await testDb.transactions.get(txId))?.projectId).toBe(projectId); expect(await testDb.categories.get(categoryId)).toBeDefined(); expect((await testDb.recurringInstances.get(instanceId))?.templateId).toBe(templateId);
@@ -140,6 +148,22 @@ describe("LifeOSDatabase persistence", () => {
     expect(imported).toHaveLength(1); expect(imported[0]).toMatchObject({ amountMinor: 1234, categoryId, type: "expense" });
     const invalid = parseCsvTransactions("date,amount,type\n2026-12-22,12.34,unknown", { date: "date", amount: "amount", type: "type" }, "USD");
     await expect(importTransactionsFromCsv(invalid.rows, testDb)).rejects.toThrow("CSV row"); expect(await testDb.transactions.count()).toBe(1);
+    const unknownCategory = parseCsvTransactions("date,amount,type,category\n2026-12-22,1.00,expense,Missing", { date: "date", amount: "amount", type: "type", category: "category" }, "USD");
+    await expect(importTransactionsFromCsv(unknownCategory.rows, testDb)).rejects.toThrow("does not match an existing category"); expect(await testDb.transactions.count()).toBe(1);
+  });
+
+  it("clears finance category references without deleting transactions or budgets", async () => {
+    const testDb = createTestDb(`lifeos-category-delete-${createId()}`); const now = nowIsoUtc(); const categoryId = createId(); const transactionId = createId(); const budgetId = createId();
+    await createFinanceCategory({ id: categoryId, name: "Remove me", type: "expense", createdAt: now, updatedAt: now }, testDb);
+    await createTransaction({ id: transactionId, type: "expense", amountMinor: 750, categoryId, date: "2026-12-22", createdAt: now, updatedAt: now }, testDb);
+    await createBudget({ id: budgetId, month: "2026-12", amountMinor: 2500, categoryId, createdAt: now, updatedAt: now }, testDb);
+    await deleteFinanceCategory(categoryId, testDb);
+    expect(await testDb.categories.get(categoryId)).toBeUndefined();
+    expect(await testDb.transactions.get(transactionId)).toMatchObject({ id: transactionId, amountMinor: 750 });
+    expect((await testDb.transactions.get(transactionId))?.categoryId).toBeUndefined();
+    expect(await testDb.budgets.get(budgetId)).toMatchObject({ id: budgetId, amountMinor: 2500 });
+    expect((await testDb.budgets.get(budgetId))?.categoryId).toBeUndefined();
+    expect(await testDb.transactions.count()).toBe(1); expect(await testDb.budgets.count()).toBe(1);
   });
 
   it("persists habits, restores archives, and updates a unique dated check-in", async () => {

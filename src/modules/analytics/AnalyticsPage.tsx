@@ -1,5 +1,6 @@
 import { useLiveQuery } from "dexie-react-hooks";
-import { useMemo, useState } from "react";
+import { useMemo, useState, useEffect } from "react";
+import { useSearchParams } from "react-router-dom";
 import { db } from "@/db/database";
 import { deriveAnalytics } from "@/domain/analytics/analytics";
 import { addMinorUnits, formatMinor } from "@/domain/finance/money";
@@ -10,6 +11,7 @@ import { cn } from "@/lib/utils";
 type RangePreset = "7d" | "30d" | "90d" | "month";
 
 export function AnalyticsPage() {
+  const [searchParams, setSearchParams] = useSearchParams();
   const data = useLiveQuery(async () => {
     const [settings, projects, tasks, habits, habitEntries, transactions, categories] =
       await Promise.all([
@@ -43,7 +45,15 @@ export function AnalyticsPage() {
   const [preset, setPreset] = useState<RangePreset>("30d");
   const [startDate, setStartDate] = useState(() => addCalendarDays(today, -29));
   const [endDate, setEndDate] = useState(() => today);
-  const [projectId, setProjectId] = useState("");
+  const [projectId, setProjectId] = useState(() => searchParams.get("project") ?? "");
+
+  useEffect(() => {
+    if (projectId) {
+      setSearchParams({ project: projectId });
+    } else {
+      setSearchParams({});
+    }
+  }, [projectId, setSearchParams]);
 
   function applyPreset(next: RangePreset) {
     setPreset(next);

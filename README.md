@@ -1,60 +1,56 @@
 # LifeOS
 
 > **One workspace. Every part of life.**  
-> A universal, privacy-conscious, local-first personal operating system.
+> A local-first personal workspace for the daily loop and the bigger picture.
 
-## Status
+LifeOS v1.0 brings projects, tasks, habits, finance, a personal vault, and cross-module analytics together in one responsive app. Data stays on the device and works offline after the app has loaded.
 
-LifeOS is currently in **v0.5 pre-release development** (`LIFEOS-001` foundation bootstrapped).
+## Modules and routes
 
-### Implemented in the current foundation
-- Responsive dark-mode application shell (graphite & violet design tokens)
-- Three-layer local-first architecture (UI/Hooks → Pure Domain Logic → Dexie/IndexedDB)
-- Dexie v1 IndexedDB schema (`projects`, `tasks`, `habits`, `habitEntries`, `settings`) with compound unique `&[habitId+date]` constraint
-- Zod domain validation schemas and timezone-safe date-only utilities
-- PWA manifest and service-worker app-shell precaching (`vite-plugin-pwa`)
-- Non-blocking browser storage persistence request (`navigator.storage.persist()`) and Storage Status view in Settings
-- Vitest unit and IndexedDB persistence tests (`fake-indexeddb`)
+- **Overview** — `/overview`: today's tasks and habits, overdue work, upcoming deadlines, and project progress.
+- **Tasks** — `/tasks`: today, upcoming, overdue, all, and completed task views.
+- **Projects** — `/projects` and `/projects/:projectId`: project status, progress, and linked tasks.
+- **Habits** — `/habits`: schedules, check-ins, streaks, weekly stats, and completion history.
+- **Finance** — `/finance`: transactions, categories, budgets, savings goals, recurring transactions, and CSV import.
+- **Vault** — `/vault`: searchable notes and bookmarks with tags, pins, and optional project links.
+- **Analytics** — `/analytics`: date-range summaries for tasks, habits, and finance.
+- **Settings** — `/settings`: workspace preferences, storage status, and JSON backup/restore.
 
-### Planned milestones
-- **Release 1 (v0.5 — private/pre-release):** Overview unified Today view, Projects & Tasks list workflows, Habits (`daily`, `weekdays`, `times_per_week` + streaks/heatmap), Command Palette (`Ctrl/Cmd + K`), and versioned JSON backup/restore.
-- **Release 2 (v1.0 — planned public release):** Finance (single workspace currency, integer minor units, recurring templates, CSV import), Vault (Markdown + split preview, tags/pinning), cross-module project linking, and Analytics.
+Use `Ctrl+K` (Windows/Linux) or `Cmd+K` (macOS) to open the command palette for navigation, offline search, and quick creation.
 
-Cloud synchronization is intentionally deferred beyond v1.0.
+## Local-first privacy
 
-## Tech Stack
+LifeOS stores workspace data in browser IndexedDB through Dexie. It has no backend, account service, cloud sync, or network data upload. The app can be used offline once loaded; browser storage can still be cleared by the user or browser, so keep a backup when the data matters.
 
-- **UI:** React 19, TypeScript (strict), Tailwind CSS v4, shadcn/ui primitives, Lucide React, React Router
-- **Local Persistence:** IndexedDB via Dexie + `dexie-react-hooks`
-- **Validation:** Zod
-- **Offline / PWA:** `vite-plugin-pwa`
-- **Tooling:** Vite, Vitest, `fake-indexeddb`, `oxlint`
+## Backup and restore
 
-## Getting Started
+Settings can export a versioned JSON backup or import one in merge or replace mode. The current format includes v1.0 finance and vault records. It remains compatible with v0.5 version 1 backups: absent v1.0 arrays are treated as empty. Import validates records and links before writing, and applies the import in one IndexedDB transaction.
 
-No accounts, API keys, or environment variables are required.
+## Getting started
+
+Node.js and npm are required. No accounts, API keys, or environment variables are needed.
 
 ```bash
 npm install
 npm run dev
 ```
 
-## Scripts
+## Commands
 
 ```bash
-npm run dev        # Start local Vite dev server
-npm run typecheck  # Strict TypeScript check
-npm run lint       # Run oxlint across src and tests
-npm run test       # Run Vitest unit & Dexie integration tests
-npm run build      # Type-check and build production PWA bundle
-npm run preview    # Preview production build locally
+npm run dev        # Start the local Vite development server
+npm run typecheck  # Run strict TypeScript checks
+npm run lint       # Lint src and tests with oxlint
+npm run test       # Run unit and fake-IndexedDB integration tests
+npm run build      # Type-check and build the production PWA bundle
+npm run preview    # Preview the production build locally
 ```
 
 ## Documentation
 
-- [`MASTER_SPEC.md`](./MASTER_SPEC.md) — Canonical product and engineering specification (v2.0)
-- [`DECISIONS.md`](./DECISIONS.md) — Architectural and product decision log
-- [`CHANGES.md`](./CHANGES.md) — Chronological implementation changelog
+- [`MASTER_SPEC.md`](./MASTER_SPEC.md) — Product and engineering specification
+- [`DECISIONS.md`](./DECISIONS.md) — Architectural and product decisions
+- [`CHANGES.md`](./CHANGES.md) — Implementation changelog
 
 ## License
 

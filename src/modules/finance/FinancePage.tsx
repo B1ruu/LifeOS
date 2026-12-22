@@ -1,6 +1,7 @@
 import { useLiveQuery } from "dexie-react-hooks";
 import { Archive, Plus, RefreshCw, RotateCcw, Trash2, Upload } from "lucide-react";
-import { useMemo, useState, type FormEvent } from "react";
+import { useMemo, useState, useEffect, type FormEvent } from "react";
+import { useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { db } from "@/db/database";
 import {
@@ -63,10 +64,20 @@ const TABS: ReadonlyArray<{ id: FinanceTab; label: string }> = [
 ];
 
 export function FinancePage() {
+  const [searchParams, setSearchParams] = useSearchParams();
   const [activeTab, setActiveTab] = useState<FinanceTab>("ledger");
   const [showArchived, setShowArchived] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [projectFilter, setProjectFilter] = useState(() => searchParams.get("project") ?? "");
+
+  useEffect(() => {
+    if (projectFilter) {
+      setSearchParams({ project: projectFilter });
+    } else {
+      setSearchParams({});
+    }
+  }, [projectFilter, setSearchParams]);
 
   const data = useLiveQuery(async () => {
     const [
@@ -175,18 +186,27 @@ export function FinancePage() {
   const monthSummary = useMemo(() => {
     if (!data) return null;
     try {
-      return summarizeTransactions(data.transactions, selectedMonth);
+      return summarizeTransactions(
+        data.transactions,
+        selectedMonth,
+        projectFilter || undefined,
+      );
     } catch {
       return null;
     }
-  }, [data, selectedMonth]);
+  }, [data, selectedMonth, projectFilter]);
 
   const visibleTransactions = useMemo(
     () =>
       (data?.transactions ?? [])
-        .filter((tx) => (showArchived || !tx.archivedAt) && tx.date.startsWith(selectedMonth))
+        .filter(
+          (tx) =>
+            (showArchived || !tx.archivedAt) &&
+            tx.date.startsWith(selectedMonth) &&
+            (!projectFilter || tx.projectId === projectFilter),
+        )
         .sort((a, b) => b.date.localeCompare(a.date) || b.createdAt.localeCompare(a.createdAt)),
-    [data?.transactions, showArchived, selectedMonth],
+    [data?.transactions, showArchived, selectedMonth, projectFilter],
   );
 
   const visibleBudgets = useMemo(
@@ -208,9 +228,11 @@ export function FinancePage() {
   const visibleTemplates = useMemo(
     () =>
       (data?.recurringTemplates ?? []).filter(
-        (tpl) => showArchived || !tpl.archivedAt,
+        (tpl) =>
+          (showArchived || !tpl.archivedAt) &&
+          (!projectFilter || tpl.projectId === projectFilter),
       ),
-    [data?.recurringTemplates, showArchived],
+    [data?.recurringTemplates, showArchived, projectFilter],
   );
 
   const visibleCategories = useMemo(
@@ -442,6 +464,19 @@ export function FinancePage() {
             onChange={(event) => setSelectedMonth(event.target.value)}
             className="h-10 border border-border-strong bg-surface px-3 font-mono-num text-xs text-text-primary outline-none focus:border-primary"
           />
+          <select
+            aria-label="Filter by project"
+            value={projectFilter}
+            onChange={(event) => setProjectFilter(event.target.value)}
+            className="h-10 border border-border-strong bg-surface px-3 text-xs text-text-primary outline-none focus:border-primary"
+          >
+            <option value="">All Projects</option>
+            {(data?.projects ?? []).map((project) => (
+              <option key={project.id} value={project.id}>
+                {project.name}
+              </option>
+            ))}
+          </select>
           <button
             type="button"
             onClick={() => setShowArchived((prev) => !prev)}
@@ -680,7 +715,11 @@ export function FinancePage() {
                         size="icon"
                         className="h-8 w-8 rounded-none text-text-muted hover:text-danger"
                         aria-label="Delete transaction"
-                        onClick={() => void deleteTransaction(tx.id)}
+                        onClick={() => {
+                          if (window.confirm("Permanently delete this transaction?")) {
+                            void deleteTransaction(tx.id);
+                          }
+                        }}
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </Button>
@@ -772,6 +811,7 @@ export function FinancePage() {
                             variant="ghost"
                             size="icon"
                             className="h-8 w-8 rounded-none text-text-muted hover:text-text-primary"
+                            aria-label={budget.archivedAt ? "Restore budget" : "Archive budget"}
                             onClick={() =>
                               void (budget.archivedAt
                                 ? restoreBudget(budget.id)
@@ -789,7 +829,12 @@ export function FinancePage() {
                             variant="ghost"
                             size="icon"
                             className="h-8 w-8 rounded-none text-text-muted hover:text-danger"
-                            onClick={() => void deleteBudget(budget.id)}
+                            aria-label="Delete budget"
+                            onClick={() => {
+                              if (window.confirm("Are you sure you want to permanently delete this budget?")) {
+                                void deleteBudget(budget.id);
+                              }
+                            }}
                           >
                             <Trash2 className="h-3.5 w-3.5" />
                           </Button>
@@ -909,6 +954,7 @@ export function FinancePage() {
                             variant="ghost"
                             size="icon"
                             className="h-8 w-8 rounded-none text-text-muted hover:text-text-primary"
+                            aria-label={goal.archivedAt ? "Restore savings goal" : "Archive savings goal"}
                             onClick={() =>
                               void (goal.archivedAt
                                 ? restoreSavingsGoal(goal.id)
@@ -926,7 +972,12 @@ export function FinancePage() {
                             variant="ghost"
                             size="icon"
                             className="h-8 w-8 rounded-none text-text-muted hover:text-danger"
-                            onClick={() => void deleteSavingsGoal(goal.id)}
+                            aria-label="Delete savings goal"
+                            onClick={() => {
+                              if (window.confirm("Are you sure you want to permanently delete this savings goal?")) {
+                                void deleteSavingsGoal(goal.id);
+                              }
+                            }}
                           >
                             <Trash2 className="h-3.5 w-3.5" />
                           </Button>
@@ -1065,6 +1116,7 @@ export function FinancePage() {
                         variant="ghost"
                         size="icon"
                         className="h-8 w-8 rounded-none text-text-muted hover:text-text-primary"
+                        aria-label={tpl.archivedAt ? "Restore recurring template" : "Archive recurring template"}
                         onClick={() =>
                           void (tpl.archivedAt
                             ? restoreRecurringTemplate(tpl.id)
@@ -1082,7 +1134,12 @@ export function FinancePage() {
                         variant="ghost"
                         size="icon"
                         className="h-8 w-8 rounded-none text-text-muted hover:text-danger"
-                        onClick={() => void deleteRecurringTemplate(tpl.id)}
+                        aria-label="Delete recurring template"
+                        onClick={() => {
+                          if (window.confirm("Permanently delete this recurring template?")) {
+                            void deleteRecurringTemplate(tpl.id);
+                          }
+                        }}
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </Button>
@@ -1150,6 +1207,7 @@ export function FinancePage() {
                         variant="ghost"
                         size="icon"
                         className="h-8 w-8 rounded-none text-text-muted hover:text-text-primary"
+                        aria-label={cat.archivedAt ? "Restore category" : "Archive category"}
                         onClick={() =>
                           void (cat.archivedAt
                             ? restoreFinanceCategory(cat.id)
@@ -1167,7 +1225,12 @@ export function FinancePage() {
                         variant="ghost"
                         size="icon"
                         className="h-8 w-8 rounded-none text-text-muted hover:text-danger"
-                        onClick={() => void deleteFinanceCategory(cat.id)}
+                        aria-label="Delete category"
+                        onClick={() => {
+                          if (window.confirm("Permanently delete this category? Linked transactions and budgets will keep their amounts with no category.")) {
+                            void deleteFinanceCategory(cat.id);
+                          }
+                        }}
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </Button>

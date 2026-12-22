@@ -69,6 +69,33 @@ describe("offline CSV import", () => {
     const duplicate = parseCsvTransactions("date,amount,type,description\n2026-12-02,5.00,expense,Already here", { date: "date", amount: "amount", type: "type", description: "description" }, "USD", existing);
     expect(duplicate.rows[0]?.duplicateExistingId).toBe(existing[0]?.id);
   });
+  it("keeps duplicate-in-file and duplicate-existing matches distinct", () => {
+    const existing = [transaction({ id: "existing-transaction", date: "2026-12-01", amountMinor: 1250, description: "Coffee, beans" })];
+    const result = parseCsvTransactions(
+      'date,amount,type,description\n2026-12-01,12.50,expense,"Coffee, beans"\n2026-12-01,12.50,expense,"Coffee, beans"\n2026-12-02,12.50,expense,"Coffee, beans"\n2026-12-02,12.50,expense,"Coffee, beans"',
+      { date: "date", amount: "amount", type: "type", description: "description" },
+      "USD",
+      existing,
+    );
+    expect(result.rows.map((row) => ({ duplicateExistingId: row.duplicateExistingId, duplicateOfRow: row.duplicateOfRow }))).toEqual([
+      { duplicateExistingId: "existing-transaction", duplicateOfRow: undefined },
+      { duplicateExistingId: "existing-transaction", duplicateOfRow: undefined },
+      { duplicateExistingId: undefined, duplicateOfRow: undefined },
+      { duplicateExistingId: undefined, duplicateOfRow: 4 },
+    ]);
+    expect(result.rows[2]?.transaction?.description).toBe("Coffee, beans");
+  });
+  it("uses JPY and KWD precision in CSV amounts and rejects negative amounts", () => {
+    const mapping = { date: "date", amount: "amount", type: "type" };
+    const jpy = parseCsvTransactions("date,amount,type\n2026-12-01,1234,expense", mapping, "JPY");
+    const kwd = parseCsvTransactions("date,amount,type\n2026-12-01,1.234,expense", mapping, "KWD");
+    const negative = parseCsvTransactions("date,amount,type\n2026-12-01,-1.00,expense", mapping, "KWD");
+    expect(jpy.rows[0]?.transaction?.amountMinor).toBe(1234);
+    expect(formatMinor(jpy.rows[0]?.transaction?.amountMinor ?? 0, "JPY")).toContain("1,234");
+    expect(kwd.rows[0]?.transaction?.amountMinor).toBe(1234);
+    expect(formatMinor(kwd.rows[0]?.transaction?.amountMinor ?? 0, "KWD")).toContain("1.234");
+    expect(negative.rows[0]?.errors).toContain("Amount must be zero or greater; select income or expense in the type column.");
+  });
   it("validates manual mappings and malformed quoted CSV", () => {
     expect(validateCsvColumnMapping(["date", "amount"], { date: "date", amount: "amount", type: "type" })).toContain("Map a valid type column.");
     const malformed = parseCsvTransactions('date,amount,type\n2026-12-01,2.00,expense\n2026-12-02,3.00,expense,"open', { date: "date", amount: "amount", type: "type" }, "USD");
