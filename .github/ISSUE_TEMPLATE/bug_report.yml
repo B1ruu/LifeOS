@@ -1,0 +1,48 @@
+name: Bug report
+description: Report a bug or unexpected behavior in LifeOS
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a bug! **Do not attach your personal LifeOS JSON backup file** to public issues—share a minimal redacted sample or steps to reproduce instead.
+  - type: dropdown
+    id: module
+    attributes:
+      label: Module
+      options:
+        - Overview
+        - Tasks
+        - Projects
+        - Habits
+        - Finance
+        - Vault
+        - Analytics
+        - Settings / Backup & Restore
+        - Command Palette / Navigation
+        - PWA / Offline
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Browser & OS
+      placeholder: "e.g., Chrome 131 on Windows 11, Safari 18 on iOS"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Go to '...'
+        2. Click '...'
+        3. See error
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected vs. actual behavior
+    validations:
+      required: true

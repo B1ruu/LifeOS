@@ -1,5 +1,14 @@
 # Changes
 
+## [1.0.0] - 2026-12-22
+### Added
+- Added public release notes (`docs/RELEASE_NOTES_v1.0.0.md`).
+- Added GitHub issue templates (`.github/ISSUE_TEMPLATE/bug_report.yml`, `feature_request.yml`, `config.yml`) and pull request template (`.github/PULL_REQUEST_TEMPLATE.md`).
+- Documented browser support boundaries, local-only limitations, and issue-reporting guidelines in `README.md`.
+
+### Changed
+- Finalized `package.json` and `ROADMAP.md` for the `v1.0.0` public release.
+
 ## [0.9.0] - 2026-12-22
 ### Added
 - Added large-workspace backup/restore/merge stress test (`tests/integration/large-workspace.test.ts`, 1,000+ linked records across all tables).

@@ -1,0 +1,22 @@
+name: Feature request
+description: Suggest an improvement that fits LifeOS's local-first scope
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        LifeOS v1.0 is strictly local-first and single-device (no accounts, cloud sync, or server backend). Please keep that boundary in mind when proposing changes.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or friction
+      description: What workflow is missing or harder than it should be?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: How should it work inside LifeOS?
+    validations:
+      required: true

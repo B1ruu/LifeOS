@@ -3,7 +3,7 @@
 > **One workspace. Every part of life.**  
 > A local-first personal workspace for the daily loop and the bigger picture.
 
-LifeOS (currently **v0.9.0 Release Candidate** — see [`ROADMAP.md`](./ROADMAP.md)) brings projects, tasks, habits, finance, a personal vault, and cross-module analytics together in one responsive app. Data stays on the device and works offline after the app has loaded.
+LifeOS (**v1.0.0** — see [`docs/RELEASE_NOTES_v1.0.0.md`](./docs/RELEASE_NOTES_v1.0.0.md)) brings projects, tasks, habits, finance, a personal vault, and cross-module analytics together in one responsive app. Data stays on the device and works offline after the app has loaded.
 
 ## Modules and routes
 
@@ -53,10 +53,21 @@ npm run verify        # Run typecheck, lint, unit/integration tests, and build
 
 LifeOS is a static single-page PWA (`dist/`). Pre-configured SPA routing, security headers, and service-worker cache headers are included for Vercel (`vercel.json`), Netlify (`netlify.toml`), and Cloudflare Pages (`public/_redirects`).
 
+## Browser support and limitations
+
+- **Supported browsers:** Current stable Chrome, Microsoft Edge, Firefox, and Safari (desktop and mobile).
+- **Single-device only:** No accounts, telemetry, server backend, or background cloud sync.
+- **Storage eviction:** Browsers can clear IndexedDB when site data is cleared, in Private/Incognito windows, or under storage pressure. Export a JSON backup from **Settings** regularly.
+
+## Reporting issues
+
+Use the GitHub bug report or feature request templates in `.github/ISSUE_TEMPLATE/`. Never attach personal backup `.json` files to public issues.
+
 ## Documentation
 
+- [`docs/RELEASE_NOTES_v1.0.0.md`](./docs/RELEASE_NOTES_v1.0.0.md) — v1.0.0 public release notes
 - [`docs/PRIVACY_AND_BACKUP.md`](./docs/PRIVACY_AND_BACKUP.md) — Local-first storage, privacy, and backup/restore guide
-- [`docs/RELEASE_CHECKLIST.md`](./docs/RELEASE_CHECKLIST.md) — v0.9 release candidate and v1.0 launch checklist
+- [`docs/RELEASE_CHECKLIST.md`](./docs/RELEASE_CHECKLIST.md) — Release verification checklist
 - [`docs/MIGRATION_AND_COMPATIBILITY.md`](./docs/MIGRATION_AND_COMPATIBILITY.md) — Schema freeze, Dexie v1→v2 migrations, and backup compatibility
 - [`ROADMAP.md`](./ROADMAP.md) — Roadmap from v0.6 through public v1.0
 - [`MASTER_SPEC.md`](./MASTER_SPEC.md) — Product and engineering specification
