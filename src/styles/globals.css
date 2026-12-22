@@ -1,0 +1,106 @@
+@import "tailwindcss";
+
+@theme {
+  /* Retool-inspired Palette */
+  --color-background: #151515; /* Canvas */
+  --color-surface: #0e0e0e;    /* Inset */
+  --color-surface-raised: #242424; /* Raised */
+  --color-surface-field: #232322;
+
+  --color-border: #2e2f2d;     /* Hairline */
+  --color-border-strong: #3f3f3d; /* Hairline strong */
+  --color-border-warm: #433e38;   /* Hairline warm */
+
+  --color-primary: #e9ebdf;    /* Bone */
+  --color-primary-hover: #cbccc4;
+
+  --color-accent: #518dd2;     /* Send blue */
+
+  --color-text-primary: #e9ebdf; /* Ink */
+  --color-text-secondary: #cbccc4; /* Ink muted */
+  --color-text-muted: #b6b8af;   /* Ink faint */
+  --color-text-off: #666a68;
+
+  --color-success: #4ade80;
+  --color-warning: #f59e0b;
+  --color-danger: #f87171;
+
+  --font-display: "Instrument Serif", serif;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+:root {
+  color-scheme: dark;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  background-color: var(--color-background);
+  color: var(--color-text-primary);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Grids & Hairlines */
+.hairline-grid {
+  display: grid;
+  border-collapse: collapse;
+}
+
+.hairline-grid > * {
+  border: 0.5px solid var(--color-border);
+}
+
+/* Typography Utilities */
+.font-display {
+  font-family: var(--font-display);
+  font-weight: 300;
+  letter-spacing: -0.02em;
+}
+
+.font-grotesk {
+  font-family: var(--font-sans);
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-size: 0.75rem;
+}
+
+.font-mono-num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Selection */
+::selection {
+  background-color: rgba(233, 235, 223, 0.15);
+  color: var(--color-text-primary);
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-border-strong);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-text-off);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
