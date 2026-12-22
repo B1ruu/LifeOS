@@ -231,9 +231,14 @@ export function SettingsPage() {
         </section>
 
         {/* Storage Persistence */}
-        <section className="p-10 space-y-8">
-           <h2 className="font-grotesk text-[11px] text-text-muted uppercase tracking-[0.2em]">Data Integrity & Persistence</h2>
-           <div className="grid grid-cols-3 divide-x divide-border border border-border bg-surface/20">
+        <section className="p-6 md:p-10 space-y-6">
+           <div className="space-y-2">
+              <h2 className="font-grotesk text-[11px] text-text-muted uppercase tracking-[0.2em]">Data Integrity &amp; Persistence</h2>
+              <p className="max-w-2xl text-xs leading-relaxed text-text-secondary">
+                All LifeOS records stay strictly on this device in browser IndexedDB with no account or cloud sync. Clearing browser site data or switching devices removes local records unless you export a JSON backup below.
+              </p>
+           </div>
+           <div className="grid grid-cols-1 divide-y divide-border border border-border bg-surface/20 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
               <div className="p-6 space-y-1">
                  <span className="font-grotesk text-[9px] text-text-off uppercase tracking-widest">System Usage</span>
                  <p className="font-mono-num text-xl">{storageStatus ? formatBytes(storageStatus.usageBytes) : "…"}</p>
@@ -251,10 +256,20 @@ export function SettingsPage() {
         </section>
 
         {/* Backup & Recovery */}
-        <section className="p-10 space-y-8">
-           <div className="flex items-center gap-3">
-              <ShieldCheck className="h-4 w-4 text-primary" />
-              <h2 className="font-grotesk text-[11px] text-text-muted uppercase tracking-[0.2em]">Disaster Recovery Protocols</h2>
+        <section className="p-6 md:p-10 space-y-6">
+           <div className="space-y-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                 <div className="flex items-center gap-3">
+                    <ShieldCheck className="h-4 w-4 text-primary" />
+                    <h2 className="font-grotesk text-[11px] text-text-muted uppercase tracking-[0.2em]">Disaster Recovery Protocols</h2>
+                 </div>
+                 <span className="font-mono-num text-xs text-text-muted">
+                    Last backup: {settings?.lastBackupAt ? new Date(settings.lastBackupAt).toLocaleDateString() : "Never"}
+                 </span>
+              </div>
+              <p className="max-w-2xl text-xs leading-relaxed text-text-secondary">
+                <strong>Merge backup</strong> adds or updates records by ID while keeping existing items. <strong>Replace workspace</strong> clears current local data and restores the backup verbatim in one transaction.
+              </p>
            </div>
 
            <div className="flex flex-wrap gap-4">

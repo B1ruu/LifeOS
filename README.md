@@ -3,7 +3,7 @@
 > **One workspace. Every part of life.**  
 > A local-first personal workspace for the daily loop and the bigger picture.
 
-LifeOS (currently **v0.7.0** — see [`ROADMAP.md`](./ROADMAP.md)) brings projects, tasks, habits, finance, a personal vault, and cross-module analytics together in one responsive app. Data stays on the device and works offline after the app has loaded.
+LifeOS (currently **v0.8.0 Private Beta** — see [`ROADMAP.md`](./ROADMAP.md)) brings projects, tasks, habits, finance, a personal vault, and cross-module analytics together in one responsive app. Data stays on the device and works offline after the app has loaded.
 
 ## Modules and routes
 
@@ -49,6 +49,7 @@ npm run preview    # Preview the production build locally
 
 ## Documentation
 
+- [`docs/PRIVACY_AND_BACKUP.md`](./docs/PRIVACY_AND_BACKUP.md) — Local-first storage, privacy, and backup/restore guide
 - [`ROADMAP.md`](./ROADMAP.md) — Roadmap from v0.6 through public v1.0
 - [`MASTER_SPEC.md`](./MASTER_SPEC.md) — Product and engineering specification
 - [`DECISIONS.md`](./DECISIONS.md) — Architectural and product decisions

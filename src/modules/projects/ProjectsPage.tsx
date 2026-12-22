@@ -100,7 +100,16 @@ export function ProjectsPage() {
       {/* Projects Grid - Retool Rule Grid */}
       <div className="flex-1">
         {projects.length === 0 ? (
-          <div className="p-20 text-center font-grotesk text-text-off tracking-widest">NO PROJECTS INDEXED</div>
+          <div className="flex flex-col items-center justify-center gap-4 px-6 py-20 text-center">
+            <p className="font-grotesk text-xs uppercase tracking-widest text-text-muted">No projects yet</p>
+            <p className="max-w-md text-sm text-text-off">
+              Group related tasks, transactions, notes, and bookmarks under one project to track progress and cash flow together.
+            </p>
+            <Button type="button" variant="outline" size="sm" className="rounded-none" onClick={() => setComposerOpen(true)}>
+              <Plus className="mr-2 h-3.5 w-3.5" />
+              Create Project
+            </Button>
+          </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 border-b border-border">
             {projects.map((project) => {
@@ -143,7 +152,7 @@ export function ProjectsPage() {
                        </select>
 
                        <div className="flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                         <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => void (project.archivedAt ? restoreProject(project.id) : archiveProject(project.id))}>
+                         <Button variant="ghost" size="icon" className="h-8 w-8" aria-label={project.archivedAt ? "Restore project" : "Archive project"} onClick={() => void (project.archivedAt ? restoreProject(project.id) : archiveProject(project.id))}>
                            {project.archivedAt ? <RotateCcw className="h-3.5 w-3.5" /> : <Archive className="h-3.5 w-3.5" />}
                          </Button>
                        </div>

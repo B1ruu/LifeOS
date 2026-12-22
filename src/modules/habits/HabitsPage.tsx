@@ -87,7 +87,16 @@ export function HabitsPage() {
     }
   }
 
-  if (!data) return null;
+  if (!data) {
+    return (
+      <div className="flex min-h-[50vh] items-center justify-center bg-background p-12">
+        <div className="flex items-center gap-3 font-mono-num text-xs uppercase tracking-wider text-text-muted">
+          <span className="h-2 w-2 animate-pulse bg-accent" />
+          Loading habits…
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="flex flex-col min-h-screen bg-background">
@@ -156,7 +165,16 @@ export function HabitsPage() {
       {/* Main Grid - Table Style divide */}
       <div className="flex-1 divide-y divide-border">
          {data.habits.length === 0 ? (
-           <div className="p-20 text-center font-grotesk text-text-off tracking-widest uppercase">No active protocols</div>
+           <div className="flex flex-col items-center justify-center gap-4 px-6 py-20 text-center">
+             <p className="font-grotesk text-xs uppercase tracking-widest text-text-muted">No habits yet</p>
+             <p className="max-w-md text-sm text-text-off">
+               Track daily, weekday, or weekly routines to build streaks and monitor consistency in Analytics.
+             </p>
+             <Button type="button" variant="outline" size="sm" className="rounded-none" onClick={() => setComposerOpen(true)}>
+               <Plus className="mr-2 h-3.5 w-3.5" />
+               Define Protocol
+             </Button>
+           </div>
          ) : (
            data.habits.map((habit) => {
              const habitEntries = data.entries.filter((e) => e.habitId === habit.id);

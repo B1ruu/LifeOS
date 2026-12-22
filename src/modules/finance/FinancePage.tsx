@@ -1,5 +1,5 @@
 import { useLiveQuery } from "dexie-react-hooks";
-import { Archive, Plus, RefreshCw, RotateCcw, Trash2, Upload } from "lucide-react";
+import { Archive, Download, Plus, RefreshCw, RotateCcw, Trash2, Upload } from "lucide-react";
 import { useMemo, useState, useEffect, type FormEvent } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -441,6 +441,20 @@ export function FinancePage() {
     const text = await file.text();
     setCsvText(text);
     setCsvPreview(null);
+  }
+
+  function handleDownloadSampleCsv() {
+    const sample = [
+      "date,amount,type,description,category",
+      `${today},250.00,expense,Groceries,`,
+      `${today},1500.00,income,Freelance Invoice,`,
+    ].join("\n");
+    const url = URL.createObjectURL(new Blob([sample], { type: "text/csv;charset=utf-8" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "lifeos-sample-transactions.csv";
+    link.click();
+    URL.revokeObjectURL(url);
   }
 
   return (
@@ -1244,6 +1258,12 @@ export function FinancePage() {
 
         {activeTab === "csv" && (
           <div className="space-y-6 p-6 md:px-10">
+            <div className="border border-border bg-surface/40 p-4 text-xs text-text-secondary">
+              Required columns: <code className="font-mono-num text-primary">date</code> (YYYY-MM-DD),{" "}
+              <code className="font-mono-num text-primary">amount</code> (non-negative decimal), and{" "}
+              <code className="font-mono-num text-primary">type</code> (<code className="font-mono-num">income</code> or <code className="font-mono-num">expense</code>). Optional:{" "}
+              <code className="font-mono-num text-primary">description</code> and <code className="font-mono-num text-primary">category</code> (must match an existing category name). Duplicates are skipped automatically.
+            </div>
             <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
               {(["date", "amount", "type", "description", "category"] as const).map((field) => (
                 <label key={field} className="space-y-1">
@@ -1265,16 +1285,26 @@ export function FinancePage() {
                 <span className="font-grotesk text-[10px] text-text-muted">
                   CSV Input (header row required)
                 </span>
-                <label className="inline-flex h-9 cursor-pointer items-center border border-border-strong px-3 font-grotesk text-[10px] text-text-secondary hover:text-text-primary">
-                  <Upload className="mr-2 h-3.5 w-3.5" />
-                  Load CSV File
-                  <input
-                    type="file"
-                    accept=".csv,text/csv"
-                    className="hidden"
-                    onChange={(event) => void handleCsvFile(event.target.files?.[0])}
-                  />
-                </label>
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={handleDownloadSampleCsv}
+                    className="inline-flex h-9 cursor-pointer items-center border border-border-strong px-3 font-grotesk text-[10px] text-text-secondary hover:text-text-primary"
+                  >
+                    <Download className="mr-2 h-3.5 w-3.5" />
+                    Sample CSV
+                  </button>
+                  <label className="inline-flex h-9 cursor-pointer items-center border border-border-strong px-3 font-grotesk text-[10px] text-text-secondary hover:text-text-primary">
+                    <Upload className="mr-2 h-3.5 w-3.5" />
+                    Load CSV File
+                    <input
+                      type="file"
+                      accept=".csv,text/csv"
+                      className="hidden"
+                      onChange={(event) => void handleCsvFile(event.target.files?.[0])}
+                    />
+                  </label>
+                </div>
               </div>
               <textarea
                 rows={7}

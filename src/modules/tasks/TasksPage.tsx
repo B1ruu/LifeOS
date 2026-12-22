@@ -71,7 +71,16 @@ export function TasksPage() {
     }
   }
 
-  if (!data) return null;
+  if (!data) {
+    return (
+      <div className="flex min-h-[50vh] items-center justify-center bg-background p-12">
+        <div className="flex items-center gap-3 font-mono-num text-xs uppercase tracking-wider text-text-muted">
+          <span className="h-2 w-2 animate-pulse bg-accent" />
+          Loading tasks…
+        </div>
+      </div>
+    );
+  }
 
   let today: string;
   try {
@@ -150,8 +159,17 @@ export function TasksPage() {
       {/* Main Table-like Workspace */}
       <div className="flex-1 overflow-auto bg-background">
         {tasks.length === 0 ? (
-          <div className="flex items-center justify-center h-64 text-text-off font-grotesk uppercase tracking-widest">
-            System state: Clear
+          <div className="flex flex-col items-center justify-center gap-4 px-6 py-20 text-center">
+            <p className="font-grotesk text-xs uppercase tracking-widest text-text-muted">
+              No {view === "all" ? "" : `${view} `}tasks yet
+            </p>
+            <p className="max-w-md text-sm text-text-off">
+              Capture a task with a due date or priority to populate this view.
+            </p>
+            <Button type="button" variant="outline" size="sm" className="rounded-none" onClick={() => setComposerOpen(true)}>
+              <Plus className="mr-2 h-3.5 w-3.5" />
+              Capture Task
+            </Button>
           </div>
         ) : (
           <div className="divide-y divide-border border-b border-border">

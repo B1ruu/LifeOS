@@ -1,5 +1,16 @@
 # Changes
 
+## [0.8.0] - 2026-12-22
+### Added
+- Added user-facing Privacy & Backup Guide (`docs/PRIVACY_AND_BACKUP.md`) linked from `README.md`.
+- Added downloadable sample CSV (`lifeos-sample-transactions.csv`) and inline column/duplicate guidance in Finance CSV Import.
+- Added full-journey Playwright E2E test (`tests/e2e/beta-journey.spec.ts`) covering linked project CRUD, backup export, IndexedDB wipe, Replace restore, and offline navigation.
+
+### Changed
+- Replaced blank `null` initial renders in `TasksPage`, `ProjectDetailPage`, and `HabitsPage` with hairline loading indicators.
+- Upgraded empty states across Tasks, Projects, and Habits with plain-language guidance and direct create buttons.
+- Clarified local-only browser storage, `Last backup` timestamp, and Merge vs. Replace restore behavior in `SettingsPage`.
+
 ## [0.7.0] - 2026-12-22
 ### Added
 - Added `ROADMAP.md` defining milestones from v0.6 stabilization through public v1.0 release.

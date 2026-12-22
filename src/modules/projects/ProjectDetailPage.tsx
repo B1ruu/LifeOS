@@ -50,7 +50,16 @@ export function ProjectDetailPage() {
     }
   }
 
-  if (!data) return null;
+  if (!data) {
+    return (
+      <div className="flex min-h-[50vh] items-center justify-center bg-background p-12">
+        <div className="flex items-center gap-3 font-mono-num text-xs uppercase tracking-wider text-text-muted">
+          <span className="h-2 w-2 animate-pulse bg-accent" />
+          Loading project…
+        </div>
+      </div>
+    );
+  }
 
   if (!data.project) {
     return (
