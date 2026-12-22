@@ -1,50 +1,38 @@
-# LifeOS v0.9 Release Candidate Checklist
+# LifeOS v1.0.0 Release Verification Status
 
-Feature development is frozen for v0.9. Use this checklist to verify a release candidate build before tagging `v1.0.0`.
+LifeOS v1.0.0 is published. This page records what has been checked and what still needs a real hosted or physical-device run. Automated checks do not stand in for testing an installed PWA on a phone.
 
-## 1. Automated Verification Gates
+## Automated verification
 
-Run `npm run verify` followed by both E2E suites:
+- [x] `npm run verify` — typecheck, lint, 52 unit/integration tests, and production build passed.
+- [x] `npm run test:e2e` — 27 smoke and beta journey tests passed in Chromium, Firefox, and WebKit.
+- [x] `npm run test:e2e:prod` — 3 manifest, service worker, and offline deep-route checks passed in Chromium, Firefox, and WebKit.
+- [x] CI installs the three Playwright browser engines and runs unit, integration, build, and E2E checks.
 
-- [ ] `npm run typecheck` passes with zero TypeScript errors (`strict: true`, no `any`).
-- [ ] `npm run lint` passes with zero warnings and zero errors (`oxlint`).
-- [ ] `npm run test` passes all unit and integration suites (including `large-workspace.test.ts` with 1,000+ linked records).
-- [ ] `npm run build` succeeds with zero chunk-size warnings and generates `dist/sw.js` + `dist/manifest.webmanifest`.
-- [ ] `npm run test:e2e` passes all smoke and beta-journey tests (`smoke.spec.ts`, `beta-journey.spec.ts`).
-- [ ] `npm run test:e2e:prod` passes production PWA manifest, service worker activation, and offline deep-route reload checks (`pwa-production.spec.ts`).
+## Backup and data integrity
 
-## 2. Schema & Backup Stability
+- [x] Dexie v2 schema and backup envelope are covered by the unit and integration suites.
+- [x] Import supports merge and replace modes across v1.0 tables, with validation before the atomic write transaction.
+- [x] Integration coverage exercises linked project records and backup restore behavior.
 
-- [ ] Dexie schema remains at version `2` (13 tables) with no breaking index changes.
-- [ ] Backup envelope format (`format: "lifeos-backup"`, `version: 1`) validates v0.5–v0.9 exports cleanly.
-- [ ] Exporting from a populated workspace updates `lastBackupAt` and produces a parseable `.json` file.
-- [ ] Restoring via **Replace** into a fresh browser restores all 13 tables and linked project references.
-- [ ] Restoring via **Merge** twice is idempotent and creates zero duplicate rows.
+## Browser and PWA coverage
 
-## 3. Cross-Browser Manual Regression Matrix
+- [x] Confirm the automated checks above pass on the current working tree.
+- [ ] Manually verify install and update flows on Android Chrome and iOS Safari.
+- [ ] Verify the narrow layout and core CRUD flows on physical devices.
+- [ ] Confirm service worker updates do not leave an old tab with broken chunks after a deployment.
 
-Verify clean first load, task/project/finance/vault CRUD, backup export/restore, and mobile layout (`<= 390px` width) on:
+Automated browser coverage runs against Chromium, Firefox, and WebKit and checks a 390px viewport. This does not verify every branded browser or physical device.
 
-- [ ] **Chrome** (desktop + Android)
-- [ ] **Microsoft Edge** (desktop)
-- [ ] **Firefox** (desktop)
-- [ ] **Safari** (macOS + iOS, including Add to Home Screen)
+## Hosting and public access
 
-## 4. PWA Install, Offline & Update Flow
+- [ ] Publish a hosted app URL and verify HTTPS, direct deep-route navigation, and the configured security/cache headers.
+- [ ] Add the verified hosted app URL to the README and release page.
 
-- [ ] Install prompt / Add to Home Screen works with standalone dark canvas (`#151515`) and SVG app icon.
-- [ ] Turning off network after first load still opens `/overview`, `/tasks`, `/projects`, `/habits`, `/finance`, `/vault`, `/analytics`, and `/settings`.
-- [ ] Deploying a new build updates the service worker cleanly without stale chunk crashes (error boundary offers reload fallback if an old tab stays open across deploys).
+The repository includes static-host configuration, but a live deployment URL has not been verified as part of this checklist.
 
-## 5. Production Static Hosting & Security
+## Release record
 
-- [ ] Hosted over HTTPS on static hosting (`vercel.json`, `netlify.toml`, or Cloudflare Pages via `public/_redirects`).
-- [ ] Direct navigation to deep routes (e.g., `/tasks`, `/finance`, `/settings`) returns HTTP `200` with `/index.html`.
-- [ ] Security headers (`X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, `Permissions-Policy`) are active.
-- [ ] `sw.js` and `manifest.webmanifest` are served with `Cache-Control: no-cache`, while `/assets/*` are cached immutably.
-
-## 6. Release Packaging (`v1.0.0`)
-
-- [ ] `package.json`, `README.md`, `ROADMAP.md`, and `CHANGES.md` match the release version.
-- [ ] GitHub release notes include browser support boundaries, local-first storage notice, and issue-reporting instructions.
-- [ ] Tag `v1.0.0` on `main` after all checks pass.
+- [x] `v1.0.0` tag and GitHub release exist.
+- [x] README, roadmap, and release notes describe the local-first v1.0 product and its browser support boundary.
+- [ ] Complete the remaining hosted and physical-device checks before describing those environments as verified.

@@ -37,6 +37,9 @@ test("production build serves valid PWA manifest, activates service worker, and 
   // 3. Go completely offline and verify deep-route navigation + precached lazy chunks
   await context.setOffline(true);
 
+  await page.goto("/overview");
+  await expect(page.getByRole("heading", { name: /Good (morning|afternoon|evening)\.|Today\./ })).toBeVisible();
+
   await page.goto("/tasks");
   await expect(page.getByRole("heading", { name: "Tasks" })).toBeVisible();
 
@@ -52,9 +55,21 @@ test("production build serves valid PWA manifest, activates service worker, and 
   await page.getByRole("button", { name: "All", exact: true }).click();
   await expect(page.getByText("PWA offline task")).toBeVisible();
 
-  // Navigate to other lazy-loaded modules offline
+  // Verify every remaining lazy-loaded route while fully offline.
+  await page.goto("/projects");
+  await expect(page.getByRole("heading", { name: "Projects" })).toBeVisible();
+
+  await page.goto("/habits");
+  await expect(page.getByRole("heading", { name: "Habits" })).toBeVisible();
+
   await page.goto("/finance");
   await expect(page.getByRole("heading", { name: "Finance" })).toBeVisible();
+
+  await page.goto("/vault");
+  await expect(page.getByRole("heading", { name: "Vault" })).toBeVisible();
+
+  await page.goto("/analytics");
+  await expect(page.getByRole("heading", { name: "Analytics" })).toBeVisible();
 
   await page.goto("/settings");
   await expect(page.getByRole("heading", { name: "Settings" })).toBeVisible();

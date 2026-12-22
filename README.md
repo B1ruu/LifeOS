@@ -42,7 +42,8 @@ npm run dev        # Start the local Vite development server
 npm run typecheck  # Run strict TypeScript checks
 npm run lint       # Lint src and tests with oxlint
 npm run test       # Run unit and fake-IndexedDB integration tests
-npm run test:e2e      # Run dev E2E smoke and beta-journey tests (requires Chrome)
+npx playwright install chromium firefox webkit # Install browsers for E2E checks
+npm run test:e2e   # Run dev E2E smoke and beta-journey tests
 npm run test:e2e:prod # Verify built PWA manifest, service worker, and offline reload
 npm run build         # Type-check and build the production PWA bundle
 npm run preview       # Preview the production build locally
@@ -55,7 +56,7 @@ LifeOS is a static single-page PWA (`dist/`). Pre-configured SPA routing, securi
 
 ## Browser support and limitations
 
-- **Supported browsers:** Current stable Chrome, Microsoft Edge, Firefox, and Safari (desktop and mobile).
+- **Browser testing:** Automated smoke tests run on Chromium, Firefox, and WebKit, including a 390 px responsive viewport. Installed PWA behavior on physical Android and iOS devices still needs manual verification.
 - **Single-device only:** No accounts, telemetry, server backend, or background cloud sync.
 - **Storage eviction:** Browsers can clear IndexedDB when site data is cleared, in Private/Incognito windows, or under storage pressure. Export a JSON backup from **Settings** regularly.
 

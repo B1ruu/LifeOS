@@ -10,8 +10,8 @@
 | Version | 2.0 |
 | Status | Approved implementation baseline |
 | Repository | `lifeos` |
-| Repository state | Greenfield bootstrap complete (`LIFEOS-001`) |
-| Visibility | Public repository planned; v0.5 remains private/pre-release |
+| Repository state | v1.0.0 public release published; release hardening continues |
+| Visibility | Public repository and public v1.0 release |
 | License | MIT |
 | Primary platform | Responsive Progressive Web App |
 | Architecture | Three-layer local-first application |
@@ -103,10 +103,10 @@ Cloud synchronization is not part of v1.0. The initial product is local-first an
 
 ## 2.3 Release strategy
 
-### Release 1 — v0.5: Core Daily Loop (private/pre-release)
+### Release 1 — v0.5: Core Daily Loop (initial release)
 Scope: Greenfield application bootstrap, three-layer architecture, PWA manifest & service-worker caching, IndexedDB/Dexie persistence, storage persistence request & storage status, versioned JSON backup & restore, Settings, Overview unified Today view, Projects & Tasks list views, Habits (`daily`, `weekdays`, `times_per_week`), and Command Palette (`Ctrl/Cmd + K`).
 
-### Release 2 — v1.0: Full Personal OS (first planned public release)
+### Release 2 — v1.0: Full Personal OS (public release)
 Adds: Finance (single workspace currency, integer minor units, recurring templates generating actual transactions, CSV import with manual mapping & preview), Vault (plain Markdown editor + split preview, flat tags & pinning), optional direct `projectId` cross-module linking from Finance transactions and Vault notes/bookmarks, Analytics, and public launch hardening.
 
 # 3. Information architecture and navigation

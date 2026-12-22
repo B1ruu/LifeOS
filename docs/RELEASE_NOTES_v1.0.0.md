@@ -13,7 +13,7 @@ LifeOS v1.0.0 is a universal, privacy-conscious, local-first personal operating 
 
 ## Browser Support & Limitations
 
-- **Supported browsers:** Current stable releases of Chrome, Microsoft Edge, Firefox, and Safari (desktop and mobile).
+- **Browser testing:** Automated smoke tests cover Chromium, Firefox, and WebKit on desktop, plus a 390 px responsive viewport. Installed PWA behavior on physical Android and iOS devices is not covered by the automated suite.
 - **Single-device, local-only storage:** LifeOS v1.0 has no accounts, servers, telemetry, or cloud sync.
 - **Backup responsibility:** Browser storage can be cleared when clearing site data, using Private/Incognito mode, or hitting OS storage eviction (notably Safari ITP). Export a JSON backup from **Settings** regularly—see [`docs/PRIVACY_AND_BACKUP.md`](./PRIVACY_AND_BACKUP.md).
 
