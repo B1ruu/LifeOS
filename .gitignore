@@ -6,6 +6,8 @@ dist-ssr
 .env.*
 !.env.example
 coverage
+playwright-report
+test-results
 .DS_Store
 Thumbs.db
 .agents/

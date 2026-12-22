@@ -1,16 +1,29 @@
 # Changes
 
-## [1.0.0] - 2026-12-22
+## [0.7.0] - 2026-12-22
+### Added
+- Added `ROADMAP.md` defining milestones from v0.6 stabilization through public v1.0 release.
+- Added Playwright browser E2E smoke suite (`playwright.config.ts`, `tests/e2e/smoke.spec.ts`, `npm run test:e2e`) covering single `<main>` landmarks across all 8 routes, keyboard `Ctrl+K` navigation, focus trapping, 390px mobile horizontal-overflow checks, backup validation errors, v1 backup preview counts, and JSON backup download.
+- Added backup file `.json` extension and 25 MB size validation, 14-day backup reminder banner, full 13-table backup preview list, and accessible form labels in `SettingsPage.tsx`.
+- Added delete confirmation guards, explicit `aria-label` attributes, and `?project=<id>` cross-module deep links across Finance, Vault, Analytics, and Project Detail.
+
+### Changed
+- Wrapped `readBackupData` in `src/db/backup.ts` inside a single read-only Dexie transaction for snapshot consistency.
+- Fixed single `<main>` landmark structure across module pages and improved mobile header/layout responsiveness.
+- Configured Rollup `manualChunks` in `vite.config.ts` (`vendor-lucide`, `vendor-dexie`, `vendor-zod`, `vendor-react`) eliminating the >500 kB bundle warning.
+- Upgraded `zod` (`^4.6.7`), `vitest` (`^5.1.2`), `vite-plugin-pwa` (`^1.3.0`), and added `@playwright/test` (`^1.66.1`).
+
+## [0.6.0] - 2026-12-22
 ### Added
 - Built `/finance` (`FinancePage`) with month selector, cash-flow KPI strip, due-recurring materialization, and tabs for Ledger, Budgets, Savings Goals, Recurring Templates, Categories, and CSV Import preview/import.
 - Built `/vault` (`VaultPage`) for Notes and Bookmarks with search, project filter, archive toggle, pinning, comma-separated unique tags, and safe external `http`/`https` links.
 - Built `/analytics` (`AnalyticsPage`) powered by `deriveAnalytics` with `7d`/`30d`/`90d`/`This Month` presets, custom date range, project filter, KPI strip, cash-flow bars, habit consistency bar, and expense breakdown by category.
-- Added Finance, Vault, and Analytics routes (`src/app/router.tsx`), navigation entries (`src/components/layout/AppShell.tsx`), and search + quick note creation (`src/components/layout/CommandPalette.tsx`).
-- Added cross-module summary strips on `ProjectDetailPage` (net cash flow, transaction count, linked notes/bookmarks, analytics link) and `OverviewPage` (monthly net cash flow pulse card and pinned notes).
+- Wired Finance, Vault, and Analytics into `router.tsx`, `AppShell.tsx`, `CommandPalette.tsx`, `OverviewPage.tsx`, and `ProjectDetailPage.tsx`.
+- Expanded unit and fake-IndexedDB integration tests to 51 passing tests (including v2 backup merge/replace round-trip and category deletion reference cleanup).
 
 ### Fixed
 - Loaded all Dexie v2 tables in `SettingsPage.tsx` before calling `parseBackupJson` so backup import previews detect existing v2 records accurately.
-- Added local agent directories (`.agents/`, `.claude/`, `.codex/`, `.gemini/`, `Microsoft/`) to `.gitignore`.
+- Added local agent directories and Playwright artifacts to `.gitignore`.
 
 ## [0.5.0] - 2026-12-22
 ### Changed

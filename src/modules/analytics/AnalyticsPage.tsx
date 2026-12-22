@@ -225,7 +225,7 @@ export function AnalyticsPage() {
       </section>
 
       {/* Breakdown Panels */}
-      <main className="grid flex-1 grid-cols-1 divide-y divide-border md:grid-cols-2 md:divide-x md:divide-y-0">
+      <div className="grid flex-1 grid-cols-1 divide-y divide-border md:grid-cols-2 md:divide-x md:divide-y-0">
         {/* Cash Flow & Habits */}
         <section className="space-y-8 p-6 md:p-10">
           <div className="space-y-4">
@@ -321,7 +321,7 @@ export function AnalyticsPage() {
             </div>
           )}
         </section>
-      </main>
+      </div>
     </div>
   );
 }

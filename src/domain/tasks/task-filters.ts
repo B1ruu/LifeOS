@@ -12,7 +12,12 @@ export interface TaskFilterOptions {
 }
 
 export function sortTasksByPosition(tasks: readonly Task[]): Task[] {
-  return [...tasks].sort((a, b) => a.position - b.position || a.createdAt.localeCompare(b.createdAt) || a.id.localeCompare(b.id));
+  return [...tasks].sort(
+    (a, b) =>
+      (a.position ?? 0) - (b.position ?? 0) ||
+      (a.createdAt ?? "").localeCompare(b.createdAt ?? "") ||
+      (a.id ?? "").localeCompare(b.id ?? ""),
+  );
 }
 
 export function filterTasks(tasks: readonly Task[], options: TaskFilterOptions): Task[] {

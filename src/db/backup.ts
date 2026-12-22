@@ -5,11 +5,17 @@ import { validateBackup, type BackupPreview } from "@/domain/backup/backup-valid
 import { nowIsoUtc } from "@/domain/shared/ids";
 
 async function readBackupData(database: LifeOSDatabase): Promise<BackupData> {
-  const [projects, tasks, habits, habitEntries, settings, transactions, categories, budgets, savingsGoals, recurringTemplates, recurringInstances, notes, bookmarks] = await Promise.all([
-    database.projects.toArray(), database.tasks.toArray(), database.habits.toArray(), database.habitEntries.toArray(), database.settings.toArray(),
-    database.transactions.toArray(), database.categories.toArray(), database.budgets.toArray(), database.savingsGoals.toArray(), database.recurringTemplates.toArray(), database.recurringInstances.toArray(), database.notes.toArray(), database.bookmarks.toArray(),
-  ]);
-  return { projects, tasks, habits, habitEntries, settings, transactions, categories, budgets, savingsGoals, recurringTemplates, recurringInstances, notes, bookmarks };
+  return database.transaction(
+    "r",
+    [database.projects, database.tasks, database.habits, database.habitEntries, database.settings, database.transactions, database.categories, database.budgets, database.savingsGoals, database.recurringTemplates, database.recurringInstances, database.notes, database.bookmarks],
+    async () => {
+      const [projects, tasks, habits, habitEntries, settings, transactions, categories, budgets, savingsGoals, recurringTemplates, recurringInstances, notes, bookmarks] = await Promise.all([
+        database.projects.toArray(), database.tasks.toArray(), database.habits.toArray(), database.habitEntries.toArray(), database.settings.toArray(),
+        database.transactions.toArray(), database.categories.toArray(), database.budgets.toArray(), database.savingsGoals.toArray(), database.recurringTemplates.toArray(), database.recurringInstances.toArray(), database.notes.toArray(), database.bookmarks.toArray(),
+      ]);
+      return { projects, tasks, habits, habitEntries, settings, transactions, categories, budgets, savingsGoals, recurringTemplates, recurringInstances, notes, bookmarks };
+    },
+  );
 }
 
 export async function exportBackup(database: LifeOSDatabase = db): Promise<BackupEnvelope> {

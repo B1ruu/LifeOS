@@ -3,7 +3,7 @@
 > **One workspace. Every part of life.**  
 > A local-first personal workspace for the daily loop and the bigger picture.
 
-LifeOS v1.0 brings projects, tasks, habits, finance, a personal vault, and cross-module analytics together in one responsive app. Data stays on the device and works offline after the app has loaded.
+LifeOS (currently **v0.7.0** — see [`ROADMAP.md`](./ROADMAP.md)) brings projects, tasks, habits, finance, a personal vault, and cross-module analytics together in one responsive app. Data stays on the device and works offline after the app has loaded.
 
 ## Modules and routes
 
@@ -42,12 +42,14 @@ npm run dev        # Start the local Vite development server
 npm run typecheck  # Run strict TypeScript checks
 npm run lint       # Lint src and tests with oxlint
 npm run test       # Run unit and fake-IndexedDB integration tests
+npm run test:e2e   # Run browser smoke tests (requires Google Chrome)
 npm run build      # Type-check and build the production PWA bundle
 npm run preview    # Preview the production build locally
 ```
 
 ## Documentation
 
+- [`ROADMAP.md`](./ROADMAP.md) — Roadmap from v0.6 through public v1.0
 - [`MASTER_SPEC.md`](./MASTER_SPEC.md) — Product and engineering specification
 - [`DECISIONS.md`](./DECISIONS.md) — Architectural and product decisions
 - [`CHANGES.md`](./CHANGES.md) — Implementation changelog

@@ -141,7 +141,7 @@ export function ProjectDetailPage() {
       </section>
 
       {/* Task List - Table like */}
-      <main className="flex-1 bg-background">
+      <div className="flex-1 bg-background">
          <div className="flex items-center justify-between h-14 px-6 md:px-10 border-b border-border bg-surface/20">
             <h2 className="font-grotesk text-[11px] text-text-muted uppercase tracking-widest">Scoped Execution Items</h2>
             <Link to={`/analytics?project=${projectId}`} className="font-grotesk text-[10px] text-accent hover:text-primary transition-colors">
@@ -195,7 +195,7 @@ export function ProjectDetailPage() {
               })}
            </div>
          )}
-      </main>
+      </div>
 
       {error && <div className="fixed bottom-0 right-0 bg-danger text-primary p-4 font-grotesk text-xs">{error}</div>}
     </div>

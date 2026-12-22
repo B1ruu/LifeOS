@@ -15,6 +15,22 @@ import {
 } from "@/lib/storage";
 
 const COMMON_CURRENCIES = ["USD", "INR", "EUR", "GBP", "JPY", "CAD", "AUD"] as const;
+const MAX_BACKUP_FILE_BYTES = 25 * 1024 * 1024;
+const BACKUP_COUNT_LABELS = [
+  ["projects", "Projects"],
+  ["tasks", "Tasks"],
+  ["habits", "Habits"],
+  ["habitEntries", "Habit check-ins"],
+  ["settings", "Settings"],
+  ["transactions", "Transactions"],
+  ["categories", "Categories"],
+  ["budgets", "Budgets"],
+  ["savingsGoals", "Savings goals"],
+  ["recurringTemplates", "Recurring templates"],
+  ["recurringInstances", "Recurring instances"],
+  ["notes", "Notes"],
+  ["bookmarks", "Bookmarks"],
+] as const;
 
 export function SettingsPage() {
   const settings = useLiveQuery(() => db.settings.get("local"));
@@ -25,6 +41,9 @@ export function SettingsPage() {
   const [preview, setPreview] = useState<BackupValidationResult | null>(null);
   const [pendingBackup, setPendingBackup] = useState<BackupEnvelope | null>(null);
   const [backupBusy, setBackupBusy] = useState(false);
+  const lastBackupAgeDays = settings?.lastBackupAt
+    ? Math.floor((Date.now() - new Date(settings.lastBackupAt).getTime()) / 86_400_000)
+    : null;
 
   useEffect(() => {
     void getOrCreateSettings();
@@ -92,6 +111,14 @@ export function SettingsPage() {
     setBackupError(null);
     setBackupMessage(null);
     if (!file) return;
+    if (!file.name.toLowerCase().endsWith(".json")) {
+      setBackupError("Choose a LifeOS backup file with a .json extension.");
+      return;
+    }
+    if (file.size > MAX_BACKUP_FILE_BYTES) {
+      setBackupError("This backup is larger than 25 MB. Choose a smaller JSON backup.");
+      return;
+    }
     try {
       const [
         projects,
@@ -139,23 +166,26 @@ export function SettingsPage() {
       });
       setPreview(result);
       if (result.valid) setPendingBackup(result.data);
-      else setBackupError("Invalid backup format.");
-    } catch {
-      setBackupError("Read error.");
+      else setBackupError(result.errors.join(" "));
+    } catch (cause) {
+      setBackupError(cause instanceof Error ? `Could not read backup: ${cause.message}` : "Could not read the selected backup file.");
     }
   }
 
   async function applyBackup(strategy: "merge" | "replace") {
     if (!pendingBackup) return;
-    if (!window.confirm("Confirm strategy. This action modifies local records.")) return;
+    const confirmation = strategy === "replace"
+      ? "Replace all current workspace records with the selected backup? This cannot be undone unless you have another backup."
+      : "Merge the selected records into this workspace? Matching IDs will be overwritten.";
+    if (!window.confirm(confirmation)) return;
     setBackupBusy(true);
     try {
       await importBackup(pendingBackup, strategy);
       setBackupMessage(`Backup ${strategy} successful.`);
       setPendingBackup(null);
       setPreview(null);
-    } catch {
-      setBackupError("Import failed.");
+    } catch (cause) {
+      setBackupError(cause instanceof Error ? `Import failed: ${cause.message}` : "Import failed. Check the backup and available browser storage, then try again.");
     } finally {
       setBackupBusy(false);
     }
@@ -168,14 +198,15 @@ export function SettingsPage() {
         <h1 className="font-display text-4xl tracking-tighter">Settings</h1>
       </header>
 
-      <main className="flex-1 divide-y divide-border">
+      <div className="flex-1 divide-y divide-border">
         {/* Workspace Config Section */}
         <section className="p-10 space-y-8">
            <h2 className="font-grotesk text-[11px] text-text-muted uppercase tracking-[0.2em]">Environment Protocol</h2>
            <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
               <div className="space-y-4">
-                 <label className="block font-grotesk text-[10px] text-text-off uppercase tracking-widest">Base Currency</label>
+                 <label htmlFor="base-currency" className="block font-grotesk text-[10px] text-text-off uppercase tracking-widest">Base Currency</label>
                  <select
+                   id="base-currency"
                    value={settings?.currency ?? "USD"}
                    onChange={(e) => void handleCurrencyChange(e.target.value)}
                    className="h-12 w-full bg-surface border border-border px-4 text-sm text-text-primary outline-none focus:border-primary"
@@ -184,8 +215,9 @@ export function SettingsPage() {
                  </select>
               </div>
               <div className="space-y-4">
-                 <label className="block font-grotesk text-[10px] text-text-off uppercase tracking-widest">Temporal Boundary (Week Start)</label>
+                 <label htmlFor="week-start" className="block font-grotesk text-[10px] text-text-off uppercase tracking-widest">Temporal Boundary (Week Start)</label>
                  <select
+                   id="week-start"
                    value={settings?.weekStartsOn ?? 1}
                    onChange={(e) => void handleWeekStartChange(Number(e.target.value))}
                    className="h-12 w-full bg-surface border border-border px-4 text-sm text-text-primary outline-none focus:border-primary"
@@ -233,25 +265,56 @@ export function SettingsPage() {
 
               <label className="inline-flex h-10 items-center px-6 border border-border-strong hover:bg-surface-raised cursor-pointer transition-colors font-grotesk text-[11px] uppercase tracking-widest text-text-secondary">
                  <Upload className="h-4 w-4 mr-2" />
-                 Import Artifact
-                 <input type="file" accept=".json" className="sr-only" onChange={(e) => void handleBackupFile(e.target.files?.[0])} />
+                 Import JSON Backup
+                 <input type="file" accept=".json,application/json" aria-label="Choose JSON backup file" disabled={backupBusy} className="sr-only" onChange={(e) => void handleBackupFile(e.target.files?.[0])} />
               </label>
            </div>
 
+           {lastBackupAgeDays === null || lastBackupAgeDays > 14 ? (
+              <p role="status" className="border border-warning/40 bg-warning/5 p-4 font-grotesk text-xs text-warning">
+                 {lastBackupAgeDays === null ? "No backup has been exported yet." : `The last backup is ${lastBackupAgeDays} days old.`} Export a JSON backup to keep a recoverable copy of your workspace.
+              </p>
+           ) : null}
+
            {preview && (
-              <div className="border border-border-strong p-8 bg-surface/10 space-y-6">
-                 <p className="font-grotesk text-[10px] text-text-muted uppercase tracking-widest">Ready for integration</p>
+              <div aria-live="polite" className="space-y-6 border border-border-strong bg-surface/10 p-4 md:p-8">
+                 <h3 className="font-grotesk text-xs uppercase tracking-widest text-text-primary">Backup preview</h3>
+                 {preview.valid && (
+                   <>
+                     <ul aria-label="Backup record counts" className="grid grid-cols-2 gap-2 text-xs sm:grid-cols-3 md:grid-cols-4">
+                       {BACKUP_COUNT_LABELS.map(([key, label]) => (
+                         <li key={key} className="border border-border p-2 text-text-secondary">{label}: {preview.preview.counts[key]}</li>
+                       ))}
+                     </ul>
+                     {preview.preview.conflicts.length > 0 && (
+                       <section aria-labelledby="backup-conflicts-heading" className="space-y-2">
+                         <h4 id="backup-conflicts-heading" className="text-xs font-semibold text-warning">Conflicts ({preview.preview.conflicts.length})</h4>
+                         <ul className="list-inside list-disc space-y-1 text-xs text-text-secondary">
+                           {preview.preview.conflicts.map((conflict) => <li key={conflict}>{conflict}</li>)}
+                         </ul>
+                       </section>
+                     )}
+                     {preview.preview.warnings.length > 0 && (
+                       <section aria-labelledby="backup-warnings-heading" className="space-y-2">
+                         <h4 id="backup-warnings-heading" className="text-xs font-semibold text-warning">Warnings</h4>
+                         <ul className="list-inside list-disc space-y-1 text-xs text-text-secondary">
+                           {preview.preview.warnings.map((warning) => <li key={warning}>{warning}</li>)}
+                         </ul>
+                       </section>
+                     )}
+                   </>
+                 )}
                  <div className="flex gap-4">
-                    <Button onClick={() => void applyBackup('merge')} size="sm" variant="bone" className="rounded-none">Commit: Merge</Button>
-                    <Button onClick={() => void applyBackup('replace')} size="sm" variant="outline" className="rounded-none border-danger text-danger hover:bg-danger/10">Commit: Overwrite</Button>
+                    <Button onClick={() => void applyBackup('merge')} disabled={backupBusy || !preview.valid} size="sm" variant="bone" className="rounded-none">Merge backup</Button>
+                    <Button onClick={() => void applyBackup('replace')} disabled={backupBusy || !preview.valid} size="sm" variant="outline" className="rounded-none border-danger text-danger hover:bg-danger/10">Replace workspace</Button>
                  </div>
               </div>
            )}
 
-           {backupError && <p className="font-grotesk text-[10px] text-danger uppercase">{backupError}</p>}
-           {backupMessage && <p className="font-grotesk text-[10px] text-primary uppercase">{backupMessage}</p>}
+           {backupError && <p role="alert" className="font-grotesk text-xs text-danger">{backupError}</p>}
+           {backupMessage && <p role="status" className="font-grotesk text-xs text-primary">{backupMessage}</p>}
         </section>
-      </main>
+      </div>
     </div>
   );
 }

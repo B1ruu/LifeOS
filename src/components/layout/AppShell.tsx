@@ -177,13 +177,14 @@ export function AppShell() {
               variant="ghost"
               size="icon"
               onClick={() => setPaletteOpen(true)}
+              aria-label="Open command palette"
             >
               <Search className="h-4 w-4" />
             </Button>
           </div>
         </header>
 
-        <main className="flex-1 bg-background">
+        <main id="main-content" className="flex-1 bg-background">
           <Outlet />
         </main>
       </div>

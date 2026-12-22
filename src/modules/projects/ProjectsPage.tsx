@@ -60,9 +60,9 @@ export function ProjectsPage() {
   return (
     <div className="flex flex-col min-h-screen bg-background">
       {/* Workspace Header - ruled */}
-      <header className="flex h-20 items-center justify-between border-b border-border px-10 bg-background shrink-0">
-        <div className="flex items-center gap-6">
-          <h1 className="font-display text-4xl tracking-tighter">Projects</h1>
+      <header className="flex shrink-0 flex-col items-start gap-3 border-b border-border bg-background px-4 py-4 md:h-20 md:flex-row md:items-center md:justify-between md:px-10 md:py-0">
+        <div className="flex w-full min-w-0 flex-wrap items-center gap-x-6 gap-y-2 md:w-auto">
+          <h1 className="shrink-0 font-display text-4xl tracking-tighter">Projects</h1>
           <Button
             variant="ghost"
             size="sm"
@@ -72,7 +72,7 @@ export function ProjectsPage() {
             {showArchived ? "Hide Archived" : "Show Archived"}
           </Button>
         </div>
-        <Button onClick={() => setComposerOpen(!composerOpen)} variant="bone" className="h-10 rounded-none">
+        <Button onClick={() => setComposerOpen(!composerOpen)} variant="bone" className="h-10 shrink-0 rounded-none">
           <Plus className="h-4 w-4" />
           Initiate Project
         </Button>
@@ -80,10 +80,10 @@ export function ProjectsPage() {
 
       {/* Composer Area - Inset Box */}
       {composerOpen && (
-        <div className="border-b border-border bg-surface p-10">
+        <div className="border-b border-border bg-surface p-4 md:p-10">
            <form action={(data) => void submit(data)} className="max-w-4xl space-y-4">
               <input name="name" required autoFocus placeholder="Project identifier" className="h-12 w-full bg-background border border-border-strong px-4 text-base text-text-primary outline-none focus:border-primary" />
-              <div className="flex gap-4">
+              <div className="flex flex-col gap-3 sm:flex-row sm:gap-4">
                 <input name="description" placeholder="Intent / Objectives" className="h-12 flex-1 bg-background border border-border-strong px-4 text-sm text-text-primary outline-none focus:border-primary" />
                 <select name="priority" className="h-12 bg-background border border-border-strong px-4 font-grotesk text-text-secondary outline-none focus:border-primary">
                   <option value="low">Low</option>
@@ -98,7 +98,7 @@ export function ProjectsPage() {
       )}
 
       {/* Projects Grid - Retool Rule Grid */}
-      <main className="flex-1">
+      <div className="flex-1">
         {projects.length === 0 ? (
           <div className="p-20 text-center font-grotesk text-text-off tracking-widest">NO PROJECTS INDEXED</div>
         ) : (
@@ -154,7 +154,7 @@ export function ProjectsPage() {
             })}
           </div>
         )}
-      </main>
+      </div>
 
       {error && <div className="fixed bottom-0 right-0 bg-danger text-primary p-4 font-grotesk text-xs">{error}</div>}
     </div>

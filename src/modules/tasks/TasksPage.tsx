@@ -17,6 +17,7 @@ import type { Priority } from "@/domain/schemas";
 import { formatDateOnlyInTimezone } from "@/domain/shared/dates";
 import { createId, nowIsoUtc } from "@/domain/shared/ids";
 import { filterTasks, type TaskView } from "@/domain/tasks/task-filters";
+import { cn } from "@/lib/utils";
 
 const VIEWS: { id: TaskView; label: string }[] = [
   { id: "today", label: "Today" },
@@ -72,16 +73,21 @@ export function TasksPage() {
 
   if (!data) return null;
 
-  const today = formatDateOnlyInTimezone(new Date(), data.timeZone);
+  let today: string;
+  try {
+    today = formatDateOnlyInTimezone(new Date(), data.timeZone);
+  } catch {
+    today = formatDateOnlyInTimezone(new Date(), "UTC");
+  }
   const tasks = filterTasks(data.tasks, { view, today, timeZone: data.timeZone });
 
   return (
-    <div className="flex flex-col min-h-screen">
+    <div className="flex min-h-screen min-w-0 flex-col">
       {/* Header Area - Hairline Ruled */}
-      <header className="flex h-20 items-center justify-between border-b border-border px-10 bg-background shrink-0">
-        <div className="flex items-center gap-6">
-          <h1 className="font-display text-4xl tracking-tighter">Tasks</h1>
-          <nav className="flex items-center h-20 divide-x divide-border border-x border-border">
+      <header className="flex shrink-0 flex-col gap-4 border-b border-border bg-background px-4 py-4 md:h-20 md:flex-row md:items-center md:justify-between md:px-10 md:py-0">
+        <div className="flex min-w-0 flex-col items-start gap-3 md:flex-row md:items-center md:gap-6">
+          <h1 className="shrink-0 font-display text-4xl tracking-tighter">Tasks</h1>
+          <nav aria-label="Task views" className="flex h-12 max-w-full items-center divide-x divide-border overflow-x-auto border-x border-border md:h-20">
             {VIEWS.map((item) => {
                const active = view === item.id;
                return (
@@ -89,7 +95,7 @@ export function TasksPage() {
                    key={item.id}
                    onClick={() => setView(item.id)}
                    className={cn(
-                     "h-20 px-6 font-grotesk transition-colors flex items-center cursor-pointer",
+                     "h-12 shrink-0 px-4 font-grotesk text-xs uppercase transition-colors flex items-center cursor-pointer md:h-20 md:px-6 md:text-sm",
                      active ? "bg-surface-raised text-primary" : "text-text-muted hover:text-text-primary hover:bg-surface-raised/50"
                    )}
                  >
@@ -107,7 +113,7 @@ export function TasksPage() {
 
       {/* Composer Row - Only visible when open */}
       {composerOpen && (
-        <div className="border-b border-border bg-surface p-10">
+        <div className="border-b border-border bg-surface p-4 md:p-10">
           <form
             action={(form) => void add(form)}
             className="max-w-4xl space-y-6"
@@ -142,7 +148,7 @@ export function TasksPage() {
       )}
 
       {/* Main Table-like Workspace */}
-      <main className="flex-1 overflow-auto bg-background">
+      <div className="flex-1 overflow-auto bg-background">
         {tasks.length === 0 ? (
           <div className="flex items-center justify-center h-64 text-text-off font-grotesk uppercase tracking-widest">
             System state: Clear
@@ -153,7 +159,7 @@ export function TasksPage() {
               const isDone = task.status === "done";
               const project = data.projects.find(p => p.id === task.projectId);
               return (
-                <div key={task.id} className="group flex items-center min-h-[4rem] px-10 hover:bg-surface-raised/30 transition-colors">
+                <div key={task.id} className="group flex min-h-[4rem] items-center px-4 hover:bg-surface-raised/30 transition-colors md:px-10">
                   <button
                     onClick={() => void (isDone ? reopenTaskById(task.id) : completeTaskById(task.id))}
                     className={cn(
@@ -180,7 +186,7 @@ export function TasksPage() {
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-10">
+                  <div className="flex shrink-0 items-center gap-3 md:gap-10">
                     <span className={cn(
                       "font-grotesk text-[11px] w-20 text-right",
                       task.priority === 'urgent' ? 'text-danger' :
@@ -202,15 +208,13 @@ export function TasksPage() {
             })}
           </div>
         )}
-      </main>
+      </div>
 
       {error && (
-        <footer className="h-10 bg-danger text-primary flex items-center px-10 text-xs font-grotesk">
+        <footer className="flex h-10 items-center bg-danger px-4 text-xs font-grotesk text-primary md:px-10">
           Error: {error}
         </footer>
       )}
     </div>
   );
 }
-
-import { cn } from "@/lib/utils";

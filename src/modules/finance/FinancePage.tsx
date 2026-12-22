@@ -577,7 +577,7 @@ export function FinancePage() {
       )}
 
       {/* Main Content */}
-      <main className="flex-1">
+      <div className="flex-1">
         {activeTab === "ledger" && (
           <div>
             <form
@@ -1332,7 +1332,7 @@ export function FinancePage() {
             )}
           </div>
         )}
-      </main>
+      </div>
     </div>
   );
 }

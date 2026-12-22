@@ -324,7 +324,7 @@ export function VaultPage() {
         </div>
       )}
 
-      <main className="flex-1">
+      <div className="flex-1">
         {activeTab === "notes" ? (
           <div>
             <form
@@ -668,7 +668,7 @@ export function VaultPage() {
             )}
           </div>
         )}
-      </main>
+      </div>
     </div>
   );
 }

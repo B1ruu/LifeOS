@@ -92,8 +92,8 @@ export function HabitsPage() {
   return (
     <div className="flex flex-col min-h-screen bg-background">
       {/* Header Area - Rule line */}
-      <header className="flex h-20 items-center justify-between border-b border-border px-10 bg-background shrink-0">
-        <div className="flex items-center gap-6">
+      <header className="flex shrink-0 flex-col items-start gap-3 border-b border-border bg-background px-4 py-4 md:h-20 md:flex-row md:items-center md:justify-between md:px-10 md:py-0">
+        <div className="flex w-full min-w-0 flex-wrap items-center gap-x-6 gap-y-2 md:w-auto">
           <h1 className="font-display text-4xl tracking-tighter">Habits</h1>
           <Button
             variant="ghost"
@@ -104,7 +104,7 @@ export function HabitsPage() {
             {showArchived ? "Hide Archived" : "Show Archived"}
           </Button>
         </div>
-        <Button onClick={() => setComposerOpen(!composerOpen)} variant="bone" className="h-10 rounded-none">
+        <Button onClick={() => setComposerOpen(!composerOpen)} variant="bone" className="h-10 shrink-0 rounded-none">
           <Plus className="h-4 w-4" />
           Define Protocol
         </Button>
@@ -112,7 +112,7 @@ export function HabitsPage() {
 
       {/* Protocol Composer Area */}
       {composerOpen && (
-        <div className="border-b border-border bg-surface p-10">
+        <div className="border-b border-border bg-surface p-4 md:p-10">
            <form action={(form) => void submit(form)} className="max-w-4xl space-y-6">
               <input name="name" required autoFocus placeholder="Protocol name (e.g., Cognitive Work)" className="h-12 w-full bg-background border border-border-strong px-4 text-base text-text-primary outline-none focus:border-primary" />
               <div className="flex flex-wrap items-center gap-6">
@@ -154,7 +154,7 @@ export function HabitsPage() {
       )}
 
       {/* Main Grid - Table Style divide */}
-      <main className="flex-1 divide-y divide-border">
+      <div className="flex-1 divide-y divide-border">
          {data.habits.length === 0 ? (
            <div className="p-20 text-center font-grotesk text-text-off tracking-widest uppercase">No active protocols</div>
          ) : (
@@ -231,7 +231,7 @@ export function HabitsPage() {
              );
            })
          )}
-      </main>
+      </div>
 
       {error && <div className="fixed bottom-0 right-0 bg-danger text-primary p-4 font-grotesk text-xs">{error}</div>}
     </div>
