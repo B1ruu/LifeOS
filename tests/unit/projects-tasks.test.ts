@@ -27,13 +27,25 @@ describe("task state and views", () => {
     expect(isTaskOverdue(base, "America/Los_Angeles", instant)).toBe(false);
     expect(isTaskOverdue({ ...base, dueDate: "2026-12-21" }, "America/Los_Angeles", instant)).toBe(true);
   });
-  it("filters all five views, priority, and status with stable position", () => {
+  it("orders deadlines by date, using task position to break ties", () => {
+    const opts = { today: "2026-12-22", timeZone: "UTC" };
+    const deadlines = [
+      ...tasks,
+      { ...base, title: "Tomorrow", dueDate: "2026-12-23", position: 6 },
+      { ...base, title: "Earlier", dueDate: "2026-12-18", position: 7 },
+      { ...base, title: "Also tomorrow", dueDate: "2026-12-23", position: 5 },
+    ];
+    expect(filterTasks(deadlines, { ...opts, view: "upcoming" }).map((t) => t.title)).toEqual(["Also tomorrow", "Tomorrow", "Future"]);
+    expect(filterTasks(deadlines, { ...opts, view: "overdue" }).map((t) => t.title)).toEqual(["Earlier", "Late"]);
+  });
+  it("filters task views, priority, and status with stable position", () => {
     const opts = { today: "2026-12-22", timeZone: "UTC" };
     expect(filterTasks(tasks, { ...opts, view: "all" }).map((t) => t.title)).toEqual(["Task", "Done", "Future", "Late"]);
     expect(filterTasks(tasks, { ...opts, view: "today" }).map((t) => t.title)).toEqual(["Task"]);
     expect(filterTasks(tasks, { ...opts, view: "upcoming" }).map((t) => t.title)).toEqual(["Future"]);
     expect(filterTasks(tasks, { ...opts, view: "overdue" }).map((t) => t.title)).toEqual(["Late"]);
     expect(filterTasks(tasks, { ...opts, view: "completed" }).map((t) => t.title)).toEqual(["Done"]);
+    expect(filterTasks(tasks, { ...opts, view: "archived" }).map((t) => t.title)).toEqual(["Archived"]);
     expect(filterTasks(tasks, { ...opts, view: "all", priority: "urgent", status: "todo" })).toEqual([]);
   });
 });

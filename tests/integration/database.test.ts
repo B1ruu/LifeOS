@@ -48,7 +48,9 @@ describe("LifeOSDatabase persistence", () => {
     await createSavingsGoal({ id: createId(), name: "Reserve", targetMinor: 20000, savedMinor: 5000, createdAt: now, updatedAt: now }, testDb);
     await createVaultNote({ id: createId(), projectId, title: "Research", content: "Body", tags: ["work"], pinned: true, createdAt: now, updatedAt: now }, testDb);
     await createVaultBookmark({ id: createId(), projectId, title: "Guide", url: "https://example.com", tags: [], createdAt: now, updatedAt: now }, testDb);
-    const backup = await exportBackup(testDb); expect((await testDb.settings.get("local"))?.lastBackupAt).toBeDefined();
+    const backup = await exportBackup(testDb);
+    expect((await testDb.settings.get("local"))?.lastBackupAt).toBe(backup.exportedAt);
+    expect(backup.data.settings[0]?.lastBackupAt).toBe(backup.exportedAt);
     await testDb.projects.clear(); await testDb.tasks.clear(); await testDb.habits.clear(); await testDb.habitEntries.clear(); await testDb.settings.clear();
     await testDb.transactions.clear(); await testDb.categories.clear(); await testDb.budgets.clear(); await testDb.savingsGoals.clear(); await testDb.recurringTemplates.clear(); await testDb.recurringInstances.clear(); await testDb.notes.clear(); await testDb.bookmarks.clear();
     const unrelatedProjectId = createId();
@@ -150,6 +152,28 @@ describe("LifeOSDatabase persistence", () => {
     await expect(importTransactionsFromCsv(invalid.rows, testDb)).rejects.toThrow("CSV row"); expect(await testDb.transactions.count()).toBe(1);
     const unknownCategory = parseCsvTransactions("date,amount,type,category\n2026-12-22,1.00,expense,Missing", { date: "date", amount: "amount", type: "type", category: "category" }, "USD");
     await expect(importTransactionsFromCsv(unknownCategory.rows, testDb)).rejects.toThrow("does not match an existing category"); expect(await testDb.transactions.count()).toBe(1);
+  });
+
+  it("keeps recurring payments and backups usable after deleting their category", async () => {
+    const testDb = createTestDb(`lifeos-category-recurring-${createId()}`);
+    const now = nowIsoUtc();
+    const categoryId = createId();
+    await createFinanceCategory({ id: categoryId, name: "Rent", type: "expense", createdAt: now, updatedAt: now }, testDb);
+    const template = await createRecurringTemplate({
+      id: createId(), type: "expense", amountMinor: 1200, categoryId, frequency: "monthly",
+      interval: 1, startDate: "2026-12-01", nextOccurrenceDate: "2026-12-01",
+      isActive: true, createdAt: now, updatedAt: now,
+    }, testDb);
+    await createRecurringTemplate({ ...template, id: createId(), archivedAt: now }, testDb);
+    await deleteFinanceCategory(categoryId, testDb);
+    await materializeDueRecurringTransactions("2026-12-01", testDb);
+
+    const { data } = await exportBackup(testDb);
+    expect(data.recurringTemplates).toHaveLength(2);
+    expect(data.recurringTemplates.every((item) => !item.categoryId)).toBe(true);
+    expect(data.transactions).toHaveLength(1);
+    expect(data.transactions[0]?.amountMinor).toBe(1200);
+    expect(data.transactions[0]?.categoryId).toBeUndefined();
   });
 
   it("clears finance category references without deleting transactions or budgets", async () => {

@@ -103,7 +103,14 @@ export const userSettingsSchema = z.object({
   id: z.literal("local"),
   theme: themeSchema,
   currency: z.string().regex(/^[A-Z]{3}$/, "Currency must be an ISO 4217 code"),
-  timezone: z.string().min(1),
+  timezone: z.string().refine((timeZone) => {
+    try {
+      new Intl.DateTimeFormat("en", { timeZone });
+      return true;
+    } catch {
+      return false;
+    }
+  }, "Choose a time zone supported by this browser, such as UTC."),
   dateFormat: z.string().min(1),
   weekStartsOn: isoWeekdaySchema,
   dashboardWidgets: z.array(z.string()),

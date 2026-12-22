@@ -27,6 +27,7 @@ test("all module routes render one main landmark and their page heading", async 
 
 test("keyboard command palette navigates to a module", async ({ page }) => {
   await page.goto("/overview");
+  await expect(page.getByRole("region", { name: "Daily summary" })).toBeVisible();
   await page.keyboard.press("Control+k");
 
   const dialog = page.getByRole("dialog", { name: "Command Palette" });

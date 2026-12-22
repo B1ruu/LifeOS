@@ -4,7 +4,7 @@ import type { BackupData, BackupEnvelope } from "@/domain/backup/backup-schema";
 import { validateBackup, type BackupPreview } from "@/domain/backup/backup-validation";
 import { nowIsoUtc } from "@/domain/shared/ids";
 
-async function readBackupData(database: LifeOSDatabase): Promise<BackupData> {
+export async function readBackupData(database: LifeOSDatabase = db): Promise<BackupData> {
   return database.transaction(
     "r",
     [database.projects, database.tasks, database.habits, database.habitEntries, database.settings, database.transactions, database.categories, database.budgets, database.savingsGoals, database.recurringTemplates, database.recurringInstances, database.notes, database.bookmarks],
@@ -21,12 +21,12 @@ async function readBackupData(database: LifeOSDatabase): Promise<BackupData> {
 export async function exportBackup(database: LifeOSDatabase = db): Promise<BackupEnvelope> {
   const data = await readBackupData(database);
   const exportedAt = nowIsoUtc();
+  const timestamps = { lastBackupAt: exportedAt, updatedAt: exportedAt };
+  const settings = data.settings[0];
+  if (settings) data.settings[0] = { ...settings, ...timestamps };
   const validation = validateBackup({ format: "lifeos-backup", version: 1, exportedAt, data });
   if (!validation.valid) throw new Error(`Could not generate a valid backup: ${validation.errors.join("; ")}`);
-  if (data.settings.length) {
-    const settings = data.settings[0];
-    if (settings) await database.settings.put({ ...settings, lastBackupAt: exportedAt, updatedAt: exportedAt });
-  }
+  if (settings) await database.settings.update(settings.id, timestamps);
   return validation.data;
 }
 

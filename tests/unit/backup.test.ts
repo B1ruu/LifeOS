@@ -33,6 +33,13 @@ describe("versioned backup validation", () => {
     if (!malformed.valid) expect(malformed.errors[0]).toContain("not valid JSON");
     expect(validateBackup({ ...fixture(), data: { ...fixture().data, projects: [{ name: "broken" }] } }).valid).toBe(false);
   });
+  it("rejects time zones that would break date displays after a restore", () => {
+    const backup = fixture();
+    backup.data.settings[0]!.timezone = "Invalid/Zone";
+    const result = validateBackup(backup);
+    expect(result.valid).toBe(false);
+    if (!result.valid) expect(result.errors.join(" ")).toContain("settings.0.timezone");
+  });
   it("detects duplicate record IDs and duplicate habit/date keys", () => {
     const data = fixture(); const duplicate = { ...data.data.tasks[0]!, id: data.data.tasks[0]!.id };
     const duplicateIds = validateBackup({ ...data, data: { ...data.data, tasks: [duplicate, duplicate] } });

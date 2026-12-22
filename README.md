@@ -8,7 +8,7 @@ LifeOS (**v1.0.0** — see [`docs/RELEASE_NOTES_v1.0.0.md`](./docs/RELEASE_NOTES
 ## Modules and routes
 
 - **Overview** — `/overview`: today's tasks and habits, overdue work, upcoming deadlines, and project progress.
-- **Tasks** — `/tasks`: today, upcoming, overdue, all, and completed task views.
+- **Tasks** — `/tasks` opens Today. Upcoming and Overdue sort by due date. All includes undated tasks. Use Completed to reopen finished tasks and Archived (`/tasks?view=archived`) to restore archived tasks.
 - **Projects** — `/projects` and `/projects/:projectId`: project status, progress, and linked tasks.
 - **Habits** — `/habits`: schedules, check-ins, streaks, weekly stats, and completion history.
 - **Finance** — `/finance`: transactions, categories, budgets, savings goals, recurring transactions, and CSV import.

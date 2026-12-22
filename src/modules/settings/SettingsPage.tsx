@@ -2,10 +2,9 @@ import { useLiveQuery } from "dexie-react-hooks";
 import { Download, ShieldCheck, Upload } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { exportBackup, importBackup } from "@/db/backup";
+import { exportBackup, importBackup, readBackupData } from "@/db/backup";
 import { db } from "@/db/database";
 import { getOrCreateSettings, updateSettings } from "@/db/queries/settings";
-import type { BackupEnvelope } from "@/domain/backup/backup-schema";
 import { parseBackupJson, type BackupValidationResult } from "@/domain/backup/backup-validation";
 import { formatDateOnlyInTimezone } from "@/domain/shared/dates";
 import {
@@ -39,7 +38,6 @@ export function SettingsPage() {
   const [backupMessage, setBackupMessage] = useState<string | null>(null);
   const [backupError, setBackupError] = useState<string | null>(null);
   const [preview, setPreview] = useState<BackupValidationResult | null>(null);
-  const [pendingBackup, setPendingBackup] = useState<BackupEnvelope | null>(null);
   const [backupBusy, setBackupBusy] = useState(false);
   const lastBackupAgeDays = settings?.lastBackupAt
     ? Math.floor((Date.now() - new Date(settings.lastBackupAt).getTime()) / 86_400_000)
@@ -107,7 +105,6 @@ export function SettingsPage() {
 
   async function handleBackupFile(file: File | undefined) {
     setPreview(null);
-    setPendingBackup(null);
     setBackupError(null);
     setBackupMessage(null);
     if (!file) return;
@@ -119,70 +116,31 @@ export function SettingsPage() {
       setBackupError("This backup is larger than 25 MB. Choose a smaller JSON backup.");
       return;
     }
+    setBackupBusy(true);
     try {
-      const [
-        projects,
-        tasks,
-        habits,
-        habitEntries,
-        existingSettings,
-        transactions,
-        categories,
-        budgets,
-        savingsGoals,
-        recurringTemplates,
-        recurringInstances,
-        notes,
-        bookmarks,
-      ] = await Promise.all([
-        db.projects.toArray(),
-        db.tasks.toArray(),
-        db.habits.toArray(),
-        db.habitEntries.toArray(),
-        db.settings.toArray(),
-        db.transactions.toArray(),
-        db.categories.toArray(),
-        db.budgets.toArray(),
-        db.savingsGoals.toArray(),
-        db.recurringTemplates.toArray(),
-        db.recurringInstances.toArray(),
-        db.notes.toArray(),
-        db.bookmarks.toArray(),
-      ]);
-      const result = parseBackupJson(await file.text(), {
-        projects,
-        tasks,
-        habits,
-        habitEntries,
-        settings: existingSettings,
-        transactions,
-        categories,
-        budgets,
-        savingsGoals,
-        recurringTemplates,
-        recurringInstances,
-        notes,
-        bookmarks,
-      });
+      const [text, existing] = await Promise.all([file.text(), readBackupData()]);
+      const result = parseBackupJson(text, existing);
       setPreview(result);
-      if (result.valid) setPendingBackup(result.data);
-      else setBackupError(result.errors.join(" "));
+      if (!result.valid) setBackupError(result.errors.join(" "));
     } catch (cause) {
       setBackupError(cause instanceof Error ? `Could not read backup: ${cause.message}` : "Could not read the selected backup file.");
+    } finally {
+      setBackupBusy(false);
     }
   }
 
   async function applyBackup(strategy: "merge" | "replace") {
-    if (!pendingBackup) return;
+    if (!preview?.valid) return;
     const confirmation = strategy === "replace"
       ? "Replace all current workspace records with the selected backup? This cannot be undone unless you have another backup."
       : "Merge the selected records into this workspace? Matching IDs will be overwritten.";
     if (!window.confirm(confirmation)) return;
     setBackupBusy(true);
+    setBackupError(null);
+    setBackupMessage(null);
     try {
-      await importBackup(pendingBackup, strategy);
+      await importBackup(preview.data, strategy);
       setBackupMessage(`Backup ${strategy} successful.`);
-      setPendingBackup(null);
       setPreview(null);
     } catch (cause) {
       setBackupError(cause instanceof Error ? `Import failed: ${cause.message}` : "Import failed. Check the backup and available browser storage, then try again.");

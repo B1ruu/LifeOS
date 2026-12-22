@@ -43,9 +43,11 @@ export async function updateFinanceCategory(id: string, changes: Partial<Finance
 export async function archiveFinanceCategory(id: string, database: LifeOSDatabase = db): Promise<FinanceCategory> { return updateFinanceCategory(id, { archivedAt: nowIsoUtc() }, database); }
 export async function restoreFinanceCategory(id: string, database: LifeOSDatabase = db): Promise<FinanceCategory> { return updateFinanceCategory(id, { archivedAt: undefined }, database); }
 export async function deleteFinanceCategory(id: string, database: LifeOSDatabase = db): Promise<void> {
-  await database.transaction("rw", database.categories, database.transactions, database.budgets, async () => {
-    await database.transactions.where("categoryId").equals(id).modify({ categoryId: undefined, updatedAt: nowIsoUtc() });
-    await database.budgets.where("categoryId").equals(id).modify({ categoryId: undefined, updatedAt: nowIsoUtc() });
+  await database.transaction("rw", [database.categories, database.transactions, database.budgets, database.recurringTemplates], async () => {
+    const unlink = { categoryId: undefined, updatedAt: nowIsoUtc() };
+    await database.transactions.where("categoryId").equals(id).modify(unlink);
+    await database.budgets.where("categoryId").equals(id).modify(unlink);
+    await database.recurringTemplates.filter((template) => template.categoryId === id).modify(unlink);
     await database.categories.delete(id);
   });
 }

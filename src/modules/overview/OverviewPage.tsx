@@ -7,6 +7,7 @@ import { setHabitCheckIn } from "@/db/queries/habits";
 import { completeTaskById, createTask, reopenTaskById } from "@/db/queries/tasks";
 import { formatMinor } from "@/domain/finance/money";
 import { summarizeTransactions } from "@/domain/finance/transaction-summary";
+import { isDateScheduled } from "@/domain/habits/habit-schedule";
 import { calculateProjectProgress } from "@/domain/projects/project-progress";
 import { formatDateOnlyInTimezone } from "@/domain/shared/dates";
 import { createId, nowIsoUtc } from "@/domain/shared/ids";
@@ -97,6 +98,7 @@ export function OverviewPage() {
   const activeProjects = summary
     ? summary.projects.filter((project) => project.status === "active")
     : [];
+  const todayHabits = summary?.habits.filter((habit) => isDateScheduled(habit.schedule, todayLabel)) ?? [];
   const checkedHabitIds = new Set(
     summary?.habitEntries
       .filter((entry) => entry.date === todayLabel && entry.completed)
@@ -183,7 +185,7 @@ export function OverviewPage() {
             {summary ? todayTasks.length : "—"}
           </span>
         </Link>
-        <Link to="/tasks" className="flex flex-col gap-2 p-6 hover:bg-surface-raised transition-colors border-r border-border">
+        <Link to="/tasks?view=overdue" className="flex flex-col gap-2 p-6 hover:bg-surface-raised transition-colors border-r border-border">
           <span className="font-grotesk text-text-muted">Overdue</span>
           <span className={`font-mono-num text-3xl font-normal ${overdueTasks.length > 0 ? "text-danger" : "text-primary"}`}>
             {summary ? overdueTasks.length : "—"}
@@ -192,7 +194,7 @@ export function OverviewPage() {
         <Link to="/habits" className="flex flex-col gap-2 p-6 hover:bg-surface-raised transition-colors border-r border-border">
           <span className="font-grotesk text-text-muted">Habits</span>
           <span className="font-mono-num text-3xl font-normal text-primary">
-            {summary ? `${checkedHabitIds.size}/${summary.habits.length}` : "—"}
+            {summary ? `${todayHabits.filter((habit) => checkedHabitIds.has(habit.id)).length}/${todayHabits.length}` : "—"}
           </span>
         </Link>
         <Link to="/projects" className="flex flex-col gap-2 p-6 hover:bg-surface-raised transition-colors border-r border-border">
@@ -216,7 +218,7 @@ export function OverviewPage() {
           <section className="p-8 space-y-6">
             <div className="flex items-center justify-between">
               <h2 className="font-grotesk text-danger tracking-widest">System Alert: Overdue</h2>
-              <Link to="/tasks" className="font-grotesk text-text-muted hover:text-text-primary transition-colors">View All</Link>
+              <Link to="/tasks?view=overdue" className="font-grotesk text-text-muted hover:text-text-primary transition-colors">View All</Link>
             </div>
             <div className="divide-y divide-border-strong border border-border-strong">
               {overdueTasks.map((task) => (
@@ -291,11 +293,12 @@ export function OverviewPage() {
             <Link to="/habits" className="font-grotesk text-text-muted hover:text-text-primary transition-colors">Manage</Link>
           </div>
           <div className="grid gap-2">
-            {summary?.habits.map((habit) => {
+            {todayHabits.map((habit) => {
               const checked = checkedHabitIds.has(habit.id);
               return (
                 <button
                   key={habit.id}
+                  aria-pressed={checked}
                   onClick={() => void setHabitCheckIn(habit.id, todayLabel, !checked)}
                   className={`flex items-center justify-between p-4 border transition-colors group cursor-pointer ${
                     checked ? "bg-primary/5 border-primary/20 text-primary" : "bg-background border-border hover:border-border-strong text-text-secondary"

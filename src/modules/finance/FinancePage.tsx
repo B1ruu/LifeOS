@@ -260,8 +260,8 @@ export function FinancePage() {
         type: txType,
         amountMinor,
         date: txDate,
-        ...(txCategoryId ? { categoryId: txCategoryId } : {}),
-        ...(txProjectId ? { projectId: txProjectId } : {}),
+        ...(activeCategories.some((cat) => cat.id === txCategoryId) ? { categoryId: txCategoryId } : {}),
+        ...(projectNameById.has(txProjectId) ? { projectId: txProjectId } : {}),
         ...(txDescription.trim() ? { description: txDescription.trim() } : {}),
         createdAt: now,
         updatedAt: now,
@@ -304,7 +304,7 @@ export function FinancePage() {
         id: createId(),
         month: selectedMonth,
         amountMinor,
-        ...(budgetCategoryId ? { categoryId: budgetCategoryId } : {}),
+        ...(activeCategories.some((cat) => cat.id === budgetCategoryId) ? { categoryId: budgetCategoryId } : {}),
         createdAt: now,
         updatedAt: now,
       });
@@ -368,8 +368,8 @@ export function FinancePage() {
         id: createId(),
         type: recType,
         amountMinor,
-        ...(recCategoryId ? { categoryId: recCategoryId } : {}),
-        ...(recProjectId ? { projectId: recProjectId } : {}),
+        ...(activeCategories.some((cat) => cat.id === recCategoryId) ? { categoryId: recCategoryId } : {}),
+        ...(projectNameById.has(recProjectId) ? { projectId: recProjectId } : {}),
         ...(recDesc.trim() ? { description: recDesc.trim() } : {}),
         frequency: recFrequency,
         interval,
@@ -1241,7 +1241,7 @@ export function FinancePage() {
                         className="h-8 w-8 rounded-none text-text-muted hover:text-danger"
                         aria-label="Delete category"
                         onClick={() => {
-                          if (window.confirm("Permanently delete this category? Linked transactions and budgets will keep their amounts with no category.")) {
+                          if (window.confirm("Permanently delete this category? Linked transactions, budgets and recurring payments will keep their amounts with no category.")) {
                             void deleteFinanceCategory(cat.id);
                           }
                         }}

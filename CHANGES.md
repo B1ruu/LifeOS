@@ -1,5 +1,15 @@
 # Changes
 
+## Unreleased
+### Fixed
+- Deleting a finance category now unlinks active and archived recurring templates in the same transaction as budgets and payments. Finance forms ignore selections that are no longer available.
+- Backup exports include their own timestamp and update only the local backup timestamps. The restore preview reads one consistent snapshot and rejects unsupported time zones before import.
+- Tasks now exposes archived items for restoration, keeps the chosen view on reload and shows newly captured tasks even when they fall outside the current filter. Upcoming and overdue lists sort by due date.
+- Overview opens the overdue task list directly and counts only active habits scheduled for today.
+
+### Tests
+- Added regression coverage for recurring payments after category deletion, backup metadata and validation, deadline ordering, mobile archive and restore, and Overview navigation and habit totals.
+
 ## [1.0.0] - 2026-12-22
 ### Added
 - Added public release notes (`docs/RELEASE_NOTES_v1.0.0.md`).

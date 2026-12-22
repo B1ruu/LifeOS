@@ -99,7 +99,7 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
           title: item.title,
           subtitle: item.tags.join(", ") || "Task",
           badge: "Task" as const,
-          to: "/tasks",
+          to: "/tasks?view=all",
         })),
       ...data.habits
         .filter((item) => `${item.name} ${item.description ?? ""}`.toLocaleLowerCase().includes(term))
@@ -259,7 +259,7 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
           createdAt: now,
           updatedAt: now,
         });
-        navigate("/tasks");
+        navigate("/tasks?view=all");
       } else if (createKind === "note") {
         await createVaultNote({
           id: createId(),
