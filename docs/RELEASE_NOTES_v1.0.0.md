@@ -3,6 +3,8 @@
 **One workspace. Every part of life.**  
 LifeOS v1.0.0 is a universal, privacy-conscious, local-first personal operating system built as a responsive Progressive Web App (PWA).
 
+**Try the live app:** [lifeos-orpin-psi.vercel.app](https://lifeos-orpin-psi.vercel.app/)
+
 ## Highlights
 
 - **Eight integrated modules:** Overview, Tasks, Projects (with scoped detail views), Habits, Finance (ledger, budgets, savings goals, recurring templates, categories, and CSV import with sample template), Vault (searchable notes & bookmarks with tags and pins), Cross-Module Analytics, and Settings.

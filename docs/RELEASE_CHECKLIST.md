@@ -26,10 +26,10 @@ Automated browser coverage runs against Chromium, Firefox, and WebKit and checks
 
 ## Hosting and public access
 
-- [ ] Publish a hosted app URL and verify HTTPS, direct deep-route navigation, and the configured security/cache headers.
-- [ ] Add the verified hosted app URL to the README and release page.
+- [x] Publish the app over HTTPS and verify direct deep-route navigation plus security and cache headers on Vercel.
+- [x] Add the verified hosted app URL to the README and release notes.
 
-The repository includes static-host configuration, but a live deployment URL has not been verified as part of this checklist.
+The Vercel production deployment and `/overview`, `/tasks`, `/projects`, `/habits`, `/finance`, `/vault`, `/analytics`, and `/settings` routes returned HTTP 200. The live Overview page rendered in Chrome. Service worker and manifest returned `no-cache`; a fingerprinted JavaScript asset returned immutable caching.
 
 ## Release record
 

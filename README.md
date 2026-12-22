@@ -52,7 +52,7 @@ npm run verify        # Run typecheck, lint, unit/integration tests, and build
 
 ## Static hosting
 
-LifeOS is a static single-page PWA (`dist/`). Pre-configured SPA routing, security headers, and service-worker cache headers are included for Vercel (`vercel.json`), Netlify (`netlify.toml`), and Cloudflare Pages (`public/_redirects`).
+Try the live app at [lifeos-orpin-psi.vercel.app](https://lifeos-orpin-psi.vercel.app/). LifeOS is a static single-page PWA (`dist/`). The GitHub repository is connected to Vercel for production deployments on push. SPA routing, security headers, and service-worker cache headers are configured in `vercel.json`; Netlify and Cloudflare Pages configuration is also included.
 
 ## Browser support and limitations
 
