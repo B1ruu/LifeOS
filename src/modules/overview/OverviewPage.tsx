@@ -1,10 +1,12 @@
 import { useLiveQuery } from "dexie-react-hooks";
-import { Check, Plus } from "lucide-react";
+import { Check, Pin, Plus } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { db } from "@/db/database";
 import { setHabitCheckIn } from "@/db/queries/habits";
 import { completeTaskById, createTask, reopenTaskById } from "@/db/queries/tasks";
+import { formatMinor } from "@/domain/finance/money";
+import { summarizeTransactions } from "@/domain/finance/transaction-summary";
 import { calculateProjectProgress } from "@/domain/projects/project-progress";
 import { formatDateOnlyInTimezone } from "@/domain/shared/dates";
 import { createId, nowIsoUtc } from "@/domain/shared/ids";
@@ -45,19 +47,27 @@ export function OverviewPage() {
   const [quickError, setQuickError] = useState("");
 
   const summary = useLiveQuery(async () => {
-    const [settings, projects, tasks, habits, habitEntries] = await Promise.all([
-      db.settings.get("local"),
-      db.projects.toArray(),
-      db.tasks.toArray(),
-      db.habits.toArray(),
-      db.habitEntries.toArray(),
-    ]);
+    const [settings, projects, tasks, habits, habitEntries, transactions, notes] =
+      await Promise.all([
+        db.settings.get("local"),
+        db.projects.toArray(),
+        db.tasks.toArray(),
+        db.habits.toArray(),
+        db.habitEntries.toArray(),
+        db.transactions.toArray(),
+        db.notes.toArray(),
+      ]);
     return {
       settings,
       projects: projects.filter((project) => !project.archivedAt),
       tasks,
       habits: habits.filter((habit) => !habit.archivedAt),
       habitEntries,
+      transactions,
+      pinnedNotes: notes
+        .filter((note) => !note.archivedAt && note.pinned)
+        .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
+        .slice(0, 4),
     };
   });
 
@@ -65,9 +75,15 @@ export function OverviewPage() {
     summary?.settings?.timezone ??
     Intl.DateTimeFormat().resolvedOptions().timeZone ??
     "UTC";
+  const currency = summary?.settings?.currency ?? "USD";
   const todayLabel = formatDateOnlyInTimezone(new Date(), timeZone);
+  const currentMonth = todayLabel.slice(0, 7);
   const greeting = getGreeting(timeZone);
   const readableDate = getReadableDate(timeZone);
+
+  const monthCashFlow = summary
+    ? summarizeTransactions(summary.transactions, currentMonth)
+    : null;
 
   const todayTasks = summary
     ? filterTasks(summary.tasks, { view: "today", today: todayLabel, timeZone })
@@ -112,7 +128,7 @@ export function OverviewPage() {
   }
 
   return (
-    <div className="hairline-grid grid-cols-1 md:grid-cols-12 min-h-full bg-background overflow-hidden">
+    <div className="hairline-grid grid-cols-1 md:grid-cols-12 min-h-full bg-background overflow-hidden pb-20 md:pb-0">
       {/* Header Area - Row 1, Full Width */}
       <header className="md:col-span-12 flex flex-col md:flex-row md:items-center justify-between gap-6 p-10 bg-background border-b border-border">
         <div className="space-y-1">
@@ -159,7 +175,7 @@ export function OverviewPage() {
       {/* Pulse Strip - Row 2, Full Width */}
       <section
         aria-label="Daily summary"
-        className="md:col-span-12 grid grid-cols-2 md:grid-cols-4 bg-background border-b border-border"
+        className="md:col-span-12 grid grid-cols-2 md:grid-cols-5 bg-background border-b border-border"
       >
         <Link to="/tasks" className="flex flex-col gap-2 p-6 hover:bg-surface-raised transition-colors border-r border-border">
           <span className="font-grotesk text-text-muted">Due Today</span>
@@ -179,10 +195,16 @@ export function OverviewPage() {
             {summary ? `${checkedHabitIds.size}/${summary.habits.length}` : "—"}
           </span>
         </Link>
-        <Link to="/projects" className="flex flex-col gap-2 p-6 hover:bg-surface-raised transition-colors">
+        <Link to="/projects" className="flex flex-col gap-2 p-6 hover:bg-surface-raised transition-colors border-r border-border">
           <span className="font-grotesk text-text-muted">Active</span>
           <span className="font-mono-num text-3xl font-normal text-primary">
             {summary ? activeProjects.length : "—"}
+          </span>
+        </Link>
+        <Link to="/finance" className="col-span-2 md:col-span-1 flex flex-col gap-2 p-6 hover:bg-surface-raised transition-colors">
+          <span className="font-grotesk text-text-muted">Net Cash ({currentMonth})</span>
+          <span className={`font-mono-num text-2xl font-normal ${(monthCashFlow?.netCashFlowMinor ?? 0) >= 0 ? "text-success" : "text-danger"}`}>
+            {monthCashFlow ? formatMinor(monthCashFlow.netCashFlowMinor, currency) : "—"}
           </span>
         </Link>
       </section>
@@ -260,7 +282,7 @@ export function OverviewPage() {
         </section>
       </div>
 
-      {/* Right Column (5/12): Habits & Projects */}
+      {/* Right Column (5/12): Habits, Projects & Pinned Notes */}
       <div className="md:col-span-5 flex flex-col divide-y divide-border">
         {/* Habits Sidebar */}
         <section className="p-8 space-y-6">
@@ -322,6 +344,34 @@ export function OverviewPage() {
               );
             })}
           </div>
+        </section>
+
+        {/* Pinned Notes Sidebar */}
+        <section className="p-8 space-y-6">
+          <div className="flex items-center justify-between">
+            <h2 className="font-grotesk text-text-muted tracking-widest">Pinned Notes</h2>
+            <Link to="/vault" className="font-grotesk text-text-muted hover:text-text-primary transition-colors">Open Vault</Link>
+          </div>
+          {(summary?.pinnedNotes.length ?? 0) === 0 ? (
+            <div className="border border-dashed border-border p-6 text-center font-grotesk text-[10px] text-text-off">
+              No pinned notes
+            </div>
+          ) : (
+            <div className="divide-y divide-border border border-border">
+              {summary?.pinnedNotes.map((note) => (
+                <Link
+                  key={note.id}
+                  to="/vault"
+                  className="flex items-center gap-3 p-4 hover:bg-surface-raised/40 transition-colors"
+                >
+                  <Pin className="h-3.5 w-3.5 shrink-0 text-accent" />
+                  <span className="min-w-0 flex-1 truncate text-sm text-text-secondary">
+                    {note.title}
+                  </span>
+                </Link>
+              ))}
+            </div>
+          )}
         </section>
       </div>
     </div>

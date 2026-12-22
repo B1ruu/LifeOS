@@ -93,20 +93,49 @@ export function SettingsPage() {
     setBackupMessage(null);
     if (!file) return;
     try {
-      const [projects, tasks, habits, habitEntries, existingSettings] =
-        await Promise.all([
-          db.projects.toArray(),
-          db.tasks.toArray(),
-          db.habits.toArray(),
-          db.habitEntries.toArray(),
-          db.settings.toArray(),
-        ]);
+      const [
+        projects,
+        tasks,
+        habits,
+        habitEntries,
+        existingSettings,
+        transactions,
+        categories,
+        budgets,
+        savingsGoals,
+        recurringTemplates,
+        recurringInstances,
+        notes,
+        bookmarks,
+      ] = await Promise.all([
+        db.projects.toArray(),
+        db.tasks.toArray(),
+        db.habits.toArray(),
+        db.habitEntries.toArray(),
+        db.settings.toArray(),
+        db.transactions.toArray(),
+        db.categories.toArray(),
+        db.budgets.toArray(),
+        db.savingsGoals.toArray(),
+        db.recurringTemplates.toArray(),
+        db.recurringInstances.toArray(),
+        db.notes.toArray(),
+        db.bookmarks.toArray(),
+      ]);
       const result = parseBackupJson(await file.text(), {
         projects,
         tasks,
         habits,
         habitEntries,
         settings: existingSettings,
+        transactions,
+        categories,
+        budgets,
+        savingsGoals,
+        recurringTemplates,
+        recurringInstances,
+        notes,
+        bookmarks,
       });
       setPreview(result);
       if (result.valid) setPendingBackup(result.data);

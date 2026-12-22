@@ -9,6 +9,9 @@ const ProjectsPage = React.lazy(() => import("@/modules/projects/ProjectsPage").
 const ProjectDetailPage = React.lazy(() => import("@/modules/projects/ProjectDetailPage").then(m => ({ default: m.ProjectDetailPage })));
 const TasksPage = React.lazy(() => import("@/modules/tasks/TasksPage").then(m => ({ default: m.TasksPage })));
 const HabitsPage = React.lazy(() => import("@/modules/habits/HabitsPage").then(m => ({ default: m.HabitsPage })));
+const FinancePage = React.lazy(() => import("@/modules/finance/FinancePage").then(m => ({ default: m.FinancePage })));
+const VaultPage = React.lazy(() => import("@/modules/vault/VaultPage").then(m => ({ default: m.VaultPage })));
+const AnalyticsPage = React.lazy(() => import("@/modules/analytics/AnalyticsPage").then(m => ({ default: m.AnalyticsPage })));
 const SettingsPage = React.lazy(() => import("@/modules/settings/SettingsPage").then(m => ({ default: m.SettingsPage })));
 
 function PageLoader() {
@@ -34,6 +37,9 @@ export const router = createBrowserRouter([
       { path: "projects/:projectId", element: <Suspense fallback={<PageLoader />}><ProjectDetailPage /></Suspense> },
       { path: "tasks", element: <Suspense fallback={<PageLoader />}><TasksPage /></Suspense> },
       { path: "habits", element: <Suspense fallback={<PageLoader />}><HabitsPage /></Suspense> },
+      { path: "finance", element: <Suspense fallback={<PageLoader />}><FinancePage /></Suspense> },
+      { path: "vault", element: <Suspense fallback={<PageLoader />}><VaultPage /></Suspense> },
+      { path: "analytics", element: <Suspense fallback={<PageLoader />}><AnalyticsPage /></Suspense> },
       { path: "settings", element: <Suspense fallback={<PageLoader />}><SettingsPage /></Suspense> },
       { path: "settings/storage", element: <Navigate to="/settings" replace /> },
       { path: "*", element: <NotFoundPage /> },

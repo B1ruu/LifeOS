@@ -1,4 +1,6 @@
 import {
+  BarChart3,
+  BookMarked,
   CheckCircle2,
   Compass,
   Flame,
@@ -7,6 +9,7 @@ import {
   PanelLeftOpen,
   Search,
   SlidersHorizontal,
+  Wallet,
   WifiOff,
 } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -20,6 +23,9 @@ const NAV_ITEMS = [
   { to: "/tasks", label: "Tasks", icon: CheckCircle2 },
   { to: "/projects", label: "Projects", icon: FolderKanban },
   { to: "/habits", label: "Habits", icon: Flame },
+  { to: "/finance", label: "Finance", icon: Wallet },
+  { to: "/vault", label: "Vault", icon: BookMarked },
+  { to: "/analytics", label: "Analytics", icon: BarChart3 },
   { to: "/settings", label: "Settings", icon: SlidersHorizontal },
 ] as const;
 
@@ -107,14 +113,14 @@ export function AppShell() {
         </div>
 
         {/* Primary Links - Vertical Grid Rows */}
-        <nav className="flex flex-1 flex-col divide-y divide-border">
+        <nav className="flex flex-1 flex-col divide-y divide-border overflow-y-auto">
           {NAV_ITEMS.map(({ to, label, icon: Icon }) => (
             <NavLink
               key={to}
               to={to}
               className={({ isActive }) =>
                 cn(
-                  "group relative flex h-14 items-center gap-4 px-6 text-[13px] font-normal uppercase tracking-wide transition-all focus-visible:outline-none focus-visible:bg-surface-raised",
+                  "group relative flex h-14 shrink-0 items-center gap-4 px-6 text-[13px] font-normal uppercase tracking-wide transition-all focus-visible:outline-none focus-visible:bg-surface-raised",
                   isActive
                     ? "bg-surface-raised text-primary"
                     : "text-text-secondary hover:bg-surface-raised hover:text-text-primary",
@@ -185,7 +191,7 @@ export function AppShell() {
       {/* Mobile Bottom Navigation - Ruled Grid */}
       <nav
         aria-label="Mobile navigation"
-        className="fixed inset-x-0 bottom-0 z-20 flex h-16 items-center divide-x divide-border border-t border-border bg-background md:hidden"
+        className="fixed inset-x-0 bottom-0 z-20 flex h-16 items-center divide-x divide-border overflow-x-auto border-t border-border bg-background md:hidden"
       >
         {NAV_ITEMS.map(({ to, label, icon: Icon }) => (
           <NavLink
@@ -193,7 +199,7 @@ export function AppShell() {
             to={to}
             className={({ isActive }) =>
               cn(
-                "flex flex-1 flex-col items-center justify-center gap-1 py-1 text-[10px] uppercase tracking-tighter transition-colors",
+                "flex min-w-[68px] flex-1 flex-col items-center justify-center gap-1 py-1 text-[10px] uppercase tracking-tighter transition-colors",
                 isActive ? "bg-surface-raised text-primary" : "text-text-muted",
               )
             }

@@ -5,6 +5,7 @@ import { Link, useParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { db } from "@/db/database";
 import { completeTaskById, createTask, reopenTaskById } from "@/db/queries/tasks";
+import { addMinorUnits, formatMinor } from "@/domain/finance/money";
 import { calculateProjectProgress } from "@/domain/projects/project-progress";
 import { createId, nowIsoUtc } from "@/domain/shared/ids";
 import { cn } from "@/lib/utils";
@@ -14,10 +15,18 @@ export function ProjectDetailPage() {
   const [error, setError] = useState("");
 
   const data = useLiveQuery(
-    async () => ({
-      project: await db.projects.get(projectId),
-      tasks: await db.tasks.where("projectId").equals(projectId).toArray(),
-    }),
+    async () => {
+      const [settings, project, tasks, transactions, notes, bookmarks] =
+        await Promise.all([
+          db.settings.get("local"),
+          db.projects.get(projectId),
+          db.tasks.where("projectId").equals(projectId).toArray(),
+          db.transactions.where("projectId").equals(projectId).toArray(),
+          db.notes.where("projectId").equals(projectId).toArray(),
+          db.bookmarks.where("projectId").equals(projectId).toArray(),
+        ]);
+      return { settings, project, tasks, transactions, notes, bookmarks };
+    },
     [projectId],
   );
 
@@ -54,15 +63,26 @@ export function ProjectDetailPage() {
     );
   }
 
+  const currency = data.settings?.currency ?? "USD";
   const progress = calculateProjectProgress(data.tasks);
   const visible = data.tasks
     .filter((task) => !task.archivedAt)
     .sort((a, b) => a.position - b.position);
+  const linkedTx = data.transactions.filter((tx) => !tx.archivedAt);
+  const linkedIncome = addMinorUnits(
+    ...linkedTx.filter((tx) => tx.type === "income").map((tx) => tx.amountMinor),
+  );
+  const linkedExpense = addMinorUnits(
+    ...linkedTx.filter((tx) => tx.type === "expense").map((tx) => tx.amountMinor),
+  );
+  const linkedNet = addMinorUnits(linkedIncome, -linkedExpense);
+  const linkedNotes = data.notes.filter((note) => !note.archivedAt);
+  const linkedBookmarks = data.bookmarks.filter((bm) => !bm.archivedAt);
 
   return (
-    <div className="flex flex-col min-h-screen bg-background">
+    <div className="flex flex-col min-h-screen bg-background pb-20 md:pb-0">
       {/* Detail Header - Ruled */}
-      <header className="flex h-24 items-center justify-between border-b border-border px-10 bg-background shrink-0">
+      <header className="flex flex-col gap-4 md:flex-row md:h-24 md:items-center justify-between border-b border-border px-6 py-6 md:px-10 bg-background shrink-0">
         <div className="flex items-center gap-6">
           <Link
             to="/projects"
@@ -93,18 +113,43 @@ export function ProjectDetailPage() {
 
       {/* Description Area - Ruled block */}
       {data.project.description && (
-        <section className="border-b border-border p-10 bg-surface/30">
+        <section className="border-b border-border px-6 py-8 md:px-10 bg-surface/30">
            <p className="max-w-3xl text-sm text-text-secondary leading-relaxed">{data.project.description}</p>
         </section>
       )}
 
+      {/* Cross-Module Summary */}
+      <section className="grid grid-cols-2 border-b border-border md:grid-cols-4">
+        <Link to="/finance" className="flex flex-col gap-1 border-r border-b border-border p-6 hover:bg-surface-raised/40 transition-colors md:border-b-0">
+          <span className="font-grotesk text-[10px] text-text-muted">Project Net Cash Flow</span>
+          <span className={cn("font-mono-num text-xl", linkedNet >= 0 ? "text-primary" : "text-danger")}>
+            {formatMinor(linkedNet, currency)}
+          </span>
+        </Link>
+        <Link to="/finance" className="flex flex-col gap-1 border-b border-border p-6 hover:bg-surface-raised/40 transition-colors md:border-r md:border-b-0">
+          <span className="font-grotesk text-[10px] text-text-muted">Transactions</span>
+          <span className="font-mono-num text-xl text-text-secondary">{linkedTx.length}</span>
+        </Link>
+        <Link to="/vault" className="flex flex-col gap-1 border-r border-border p-6 hover:bg-surface-raised/40 transition-colors">
+          <span className="font-grotesk text-[10px] text-text-muted">Linked Notes</span>
+          <span className="font-mono-num text-xl text-text-secondary">{linkedNotes.length}</span>
+        </Link>
+        <Link to="/vault" className="flex flex-col gap-1 p-6 hover:bg-surface-raised/40 transition-colors">
+          <span className="font-grotesk text-[10px] text-text-muted">Linked Bookmarks</span>
+          <span className="font-mono-num text-xl text-text-secondary">{linkedBookmarks.length}</span>
+        </Link>
+      </section>
+
       {/* Task List - Table like */}
       <main className="flex-1 bg-background">
-         <div className="flex items-center h-14 px-10 border-b border-border bg-surface/20">
+         <div className="flex items-center justify-between h-14 px-6 md:px-10 border-b border-border bg-surface/20">
             <h2 className="font-grotesk text-[11px] text-text-muted uppercase tracking-widest">Scoped Execution Items</h2>
+            <Link to="/analytics" className="font-grotesk text-[10px] text-accent hover:text-primary transition-colors">
+              View Analytics
+            </Link>
          </div>
 
-         <div className="p-10 border-b border-border bg-surface/10">
+         <div className="p-6 md:p-10 border-b border-border bg-surface/10">
             <form action={(form) => void add(form)} className="flex gap-4">
               <input
                 id="new-task"
@@ -128,7 +173,7 @@ export function ProjectDetailPage() {
               {visible.map((task) => {
                 const isDone = task.status === "done";
                 return (
-                  <div key={task.id} className="group flex items-center h-16 px-10 hover:bg-surface-raised/30 transition-colors">
+                  <div key={task.id} className="group flex items-center h-16 px-6 md:px-10 hover:bg-surface-raised/30 transition-colors">
                     <button
                       onClick={() => void (isDone ? reopenTaskById(task.id) : completeTaskById(task.id))}
                       className={cn(

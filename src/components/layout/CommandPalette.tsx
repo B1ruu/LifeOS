@@ -6,8 +6,12 @@ import { db } from "@/db/database";
 import { createHabit } from "@/db/queries/habits";
 import { createProject } from "@/db/queries/projects";
 import { createTask } from "@/db/queries/tasks";
+import { createVaultNote } from "@/db/queries/vault";
+import { formatMinor } from "@/domain/finance/money";
+import type { Transaction } from "@/domain/finance/schemas";
 import type { Habit, Project, Task } from "@/domain/schemas";
 import { createId, nowIsoUtc } from "@/domain/shared/ids";
+import type { VaultBookmark, VaultNote } from "@/domain/vault/schemas";
 
 interface CommandPaletteProps {
   open: boolean;
@@ -17,16 +21,19 @@ interface SearchResult {
   id: string;
   title: string;
   subtitle: string;
-  badge: "Project" | "Task" | "Habit" | "";
+  badge: "Project" | "Task" | "Habit" | "Transaction" | "Note" | "Bookmark" | "";
   to: string;
 }
-type CreateKind = "task" | "project" | "habit";
+type CreateKind = "task" | "project" | "habit" | "note";
 
 const navigation = [
   { label: "Overview", to: "/overview" },
   { label: "Tasks", to: "/tasks" },
   { label: "Projects", to: "/projects" },
   { label: "Habits", to: "/habits" },
+  { label: "Finance", to: "/finance" },
+  { label: "Vault", to: "/vault" },
+  { label: "Analytics", to: "/analytics" },
   { label: "Settings", to: "/settings" },
 ];
 
@@ -41,17 +48,34 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
 
   const data = useLiveQuery(async () => {
     if (!open) {
-      return { projects: [] as Project[], tasks: [] as Task[], habits: [] as Habit[] };
+      return {
+        currency: "USD",
+        projects: [] as Project[],
+        tasks: [] as Task[],
+        habits: [] as Habit[],
+        transactions: [] as Transaction[],
+        notes: [] as VaultNote[],
+        bookmarks: [] as VaultBookmark[],
+      };
     }
-    const [projects, tasks, habits] = await Promise.all([
-      db.projects.toArray(),
-      db.tasks.toArray(),
-      db.habits.toArray(),
-    ]);
+    const [settings, projects, tasks, habits, transactions, notes, bookmarks] =
+      await Promise.all([
+        db.settings.get("local"),
+        db.projects.toArray(),
+        db.tasks.toArray(),
+        db.habits.toArray(),
+        db.transactions.toArray(),
+        db.notes.toArray(),
+        db.bookmarks.toArray(),
+      ]);
     return {
+      currency: settings?.currency ?? "USD",
       projects: projects.filter((item) => !item.archivedAt),
       tasks: tasks.filter((item) => !item.archivedAt),
       habits: habits.filter((item) => !item.archivedAt),
+      transactions: transactions.filter((item) => !item.archivedAt),
+      notes: notes.filter((item) => !item.archivedAt),
+      bookmarks: bookmarks.filter((item) => !item.archivedAt),
     };
   }, [open]);
 
@@ -85,6 +109,41 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
           subtitle: item.description || "Habit",
           badge: "Habit" as const,
           to: "/habits",
+        })),
+      ...data.transactions
+        .filter((item) =>
+          `${item.description ?? ""} ${item.type} ${item.date}`.toLocaleLowerCase().includes(term),
+        )
+        .map((item) => ({
+          id: item.id,
+          title: item.description || (item.type === "income" ? "Income" : "Expense"),
+          subtitle: `${item.date} · ${item.type === "income" ? "+" : "-"}${formatMinor(item.amountMinor, data.currency)}`,
+          badge: "Transaction" as const,
+          to: "/finance",
+        })),
+      ...data.notes
+        .filter((item) =>
+          `${item.title} ${item.content} ${item.tags.join(" ")}`.toLocaleLowerCase().includes(term),
+        )
+        .map((item) => ({
+          id: item.id,
+          title: item.title,
+          subtitle: item.tags.join(", ") || "Vault note",
+          badge: "Note" as const,
+          to: "/vault",
+        })),
+      ...data.bookmarks
+        .filter((item) =>
+          `${item.title} ${item.url} ${item.description ?? ""} ${item.tags.join(" ")}`
+            .toLocaleLowerCase()
+            .includes(term),
+        )
+        .map((item) => ({
+          id: item.id,
+          title: item.title,
+          subtitle: item.url,
+          badge: "Bookmark" as const,
+          to: "/vault",
         })),
     ].slice(0, 30);
   }, [data, query]);
@@ -156,7 +215,7 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
     }
     if (event.key === "Tab" && dialogRef.current) {
       const focusable = dialogRef.current.querySelectorAll<HTMLElement>(
-        'button:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        'button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
       );
       const first = focusable.item(0);
       const last = focusable.item(focusable.length - 1);
@@ -201,6 +260,17 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
           updatedAt: now,
         });
         navigate("/tasks");
+      } else if (createKind === "note") {
+        await createVaultNote({
+          id: createId(),
+          title: name,
+          content: String(form.get("description") ?? ""),
+          tags: [],
+          pinned: false,
+          createdAt: now,
+          updatedAt: now,
+        });
+        navigate("/vault");
       } else {
         await createHabit({
           id: createId(),
@@ -234,7 +304,7 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
         aria-modal="true"
         aria-labelledby="palette-title"
         onKeyDown={handleKeyDown}
-        className="w-full max-w-xl overflow-hidden rounded-2xl border border-border-strong bg-surface shadow-[0_24px_80px_-16px_rgba(0,0,0,0.85)]"
+        className="w-full max-w-xl overflow-hidden border border-border-strong bg-surface shadow-[0_24px_80px_-16px_rgba(0,0,0,0.85)]"
       >
         <h2 id="palette-title" className="sr-only">
           Command Palette
@@ -253,17 +323,17 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
               setQuery(event.target.value);
               setCreateKind(null);
             }}
-            placeholder="Search projects, tasks, habits, or jump to a view…"
+            placeholder="Search projects, tasks, habits, finance, vault…"
             className="h-8 w-full bg-transparent text-sm text-text-primary placeholder:text-text-muted outline-none"
           />
-          <kbd className="font-mono-num hidden rounded border border-border bg-surface-elevated px-1.5 py-0.5 text-[10px] text-text-muted sm:inline-block">
+          <kbd className="font-mono-num hidden border border-border bg-surface-raised px-1.5 py-0.5 text-[10px] text-text-muted sm:inline-block">
             ESC
           </kbd>
         </div>
 
         {createKind ? (
           <form onSubmit={(event) => void submitCreate(event)} className="space-y-3 p-4">
-            <p className="text-xs font-semibold uppercase tracking-[0.12em] text-primary">
+            <p className="font-grotesk text-[11px] uppercase tracking-[0.12em] text-primary">
               New {createKind}
             </p>
             <label htmlFor="palette-create-title" className="sr-only">
@@ -271,30 +341,38 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
                 ? "Task title"
                 : createKind === "project"
                   ? "Project name"
-                  : "Habit name"}
+                  : createKind === "note"
+                    ? "Note title"
+                    : "Habit name"}
             </label>
             <input
               id="palette-create-title"
               name="title"
               required
-              maxLength={createKind === "task" ? 200 : 120}
+              maxLength={createKind === "task" || createKind === "note" ? 200 : 120}
               autoFocus
               placeholder={
                 createKind === "task"
                   ? "What needs to be done?"
                   : createKind === "project"
                     ? "Project name"
-                    : "Habit name (e.g., 20 min reading)"
+                    : createKind === "note"
+                      ? "Note title"
+                      : "Habit name (e.g., 20 min reading)"
               }
-              className="h-10 w-full rounded-lg border border-border bg-background px-3 text-sm text-text-primary placeholder:text-text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/70"
+              className="h-10 w-full border border-border-strong bg-background px-3 text-sm text-text-primary placeholder:text-text-muted focus-visible:outline-none focus-visible:border-primary"
             />
-            {createKind === "project" && (
+            {(createKind === "project" || createKind === "note") && (
               <input
                 name="description"
                 maxLength={2000}
-                placeholder="Short description (optional)"
-                aria-label="Project description"
-                className="h-10 w-full rounded-lg border border-border bg-background px-3 text-sm text-text-primary placeholder:text-text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/70"
+                placeholder={
+                  createKind === "project"
+                    ? "Short description (optional)"
+                    : "Quick note content (optional)"
+                }
+                aria-label={createKind === "project" ? "Project description" : "Note content"}
+                className="h-10 w-full border border-border-strong bg-background px-3 text-sm text-text-primary placeholder:text-text-muted focus-visible:outline-none focus-visible:border-primary"
               />
             )}
             {error && (
@@ -306,13 +384,13 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
               <button
                 type="button"
                 onClick={() => setCreateKind(null)}
-                className="rounded-lg border border-border bg-surface-elevated px-3 py-1.5 text-xs font-medium text-text-secondary hover:text-text-primary cursor-pointer"
+                className="border border-border-strong bg-surface-raised px-3 py-1.5 text-xs font-medium text-text-secondary hover:text-text-primary cursor-pointer"
               >
                 Back
               </button>
               <button
                 type="submit"
-                className="rounded-lg bg-primary px-3.5 py-1.5 text-xs font-semibold text-[#120D08] hover:bg-primary-hover cursor-pointer"
+                className="bg-primary px-3.5 py-1.5 text-xs font-semibold text-[#151515] hover:bg-primary-hover cursor-pointer"
               >
                 Save {createKind}
               </button>
@@ -338,10 +416,10 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
                     aria-selected={index === selected}
                     onMouseEnter={() => setSelected(index)}
                     onClick={() => activate(item)}
-                    className={`flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2.5 text-left transition-colors cursor-pointer ${
+                    className={`flex w-full items-center justify-between gap-3 px-3 py-2.5 text-left transition-colors cursor-pointer ${
                       index === selected
-                        ? "bg-surface-elevated text-text-primary"
-                        : "text-text-secondary hover:bg-surface-elevated/60"
+                        ? "bg-surface-raised text-text-primary"
+                        : "text-text-secondary hover:bg-surface-raised/60"
                     }`}
                   >
                     <span className="min-w-0">
@@ -350,7 +428,7 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
                     </span>
                     <span className="flex items-center gap-2">
                       {item.badge && (
-                        <span className="rounded-full border border-border bg-background px-2 py-0.5 text-[10px] font-medium text-text-secondary">
+                        <span className="border border-border bg-background px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider text-text-secondary">
                           {item.badge}
                         </span>
                       )}
@@ -362,7 +440,7 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
             </div>
 
             <div className="flex flex-wrap items-center gap-2 border-t border-border bg-background/40 px-3 py-2.5">
-              {(["task", "project", "habit"] as const).map((kind) => (
+              {(["task", "project", "habit", "note"] as const).map((kind) => (
                 <button
                   key={kind}
                   type="button"
@@ -370,7 +448,7 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
                     setCreateKind(kind);
                     setError("");
                   }}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface-elevated px-2.5 py-1.5 text-xs font-medium text-text-secondary transition-colors hover:border-primary/40 hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/70 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 border border-border-strong bg-surface-raised px-2.5 py-1.5 text-xs font-medium text-text-secondary transition-colors hover:border-primary/50 hover:text-text-primary focus-visible:outline-none focus-visible:border-primary cursor-pointer"
                 >
                   <Plus className="h-3 w-3 text-primary" />
                   New {kind}
